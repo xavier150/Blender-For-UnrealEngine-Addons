@@ -43,15 +43,48 @@ def scale_objects(
     use_scale: bool = True,
     white_list: Optional[Iterable[bpy.types.Object]] = None,
     black_list: Optional[Iterable[bpy.types.Object]] = None,
+    scene_only: bool = True,
 ) -> None:
-    """Scale object location and/or scale; an empty whitelist means all non-black-listed objects."""
+    """Scale object transforms, limited to the active scene by default; an empty whitelist does not filter."""
     _validate_scale_factor(scale_factor)
 
-    for obj in _iter_filtered_items(bpy.data.objects, white_list, black_list):
+    objects: Iterable[bpy.types.Object] = bpy.data.objects
+    if scene_only:
+        scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required when scene_only is enabled.")
+        objects = scene.objects
+    for obj in _iter_filtered_items(objects, white_list, black_list):
         if use_location:
             obj.location *= scale_factor
         if use_scale:
             obj.scale *= scale_factor
+
+
+def scale_user_view(
+    scale_factor: float,
+    use_view: bool = True,
+    use_clip: bool = True,
+) -> None:
+    """Scale saved 3D viewport pivots/distances and clipping, without moving scene cameras."""
+    _validate_scale_factor(scale_factor)
+
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if not isinstance(space, bpy.types.SpaceView3D):
+                    continue
+                if use_view:
+                    regions = list(space.region_quadviews)
+                    if not regions and space.region_3d is not None:
+                        regions.append(space.region_3d)
+                    for region in regions:
+                        if region.view_perspective != 'CAMERA':
+                            region.view_location *= scale_factor
+                            region.view_distance *= scale_factor
+                if use_clip:
+                    space.clip_start *= scale_factor
+                    space.clip_end *= scale_factor
 
 
 def _iter_action_fcurves(action: bpy.types.Action) -> Iterator[bpy.types.FCurve]:
@@ -196,11 +229,18 @@ def scale_rigs_data(
     use_armature_constraint: bool = True,
     use_modifiers: bool = True,
     use_curve_hooks: bool = True,
+    scene_only: bool = True,
 ) -> None:
-    """Scale selected rig data categories without applying object transforms."""
+    """Scale rig data without applying object transforms, limited to the active scene by default."""
     _validate_scale_factor(scale_factor)
 
-    for obj in _iter_filtered_items(bpy.data.objects, white_list, black_list):
+    objects: Iterable[bpy.types.Object] = bpy.data.objects
+    if scene_only:
+        scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required when scene_only is enabled.")
+        objects = scene.objects
+    for obj in _iter_filtered_items(objects, white_list, black_list):
         if use_armature_constraint:
             _scale_armature_constraints(obj, scale_factor)
         if use_shape_key_drivers:
