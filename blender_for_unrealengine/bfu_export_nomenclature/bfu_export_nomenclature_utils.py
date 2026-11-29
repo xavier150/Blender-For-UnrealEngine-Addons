@@ -14,6 +14,22 @@ import bpy
 from .. import bfu_basics
 from .. import bfu_export_nomenclature
 
+
+def get_export_other_dirpath(scene: bpy.types.Scene) -> Path:
+    path = bfu_export_nomenclature.bfu_export_nomenclature_props.get_export_other_file_path(scene)
+    return Path(bpy.path.abspath(path)).resolve()
+
+
+def get_import_asset_data_path(scene: bpy.types.Scene) -> Path:
+    return get_export_other_dirpath(scene) / "ImportAssetData.json"
+
+
+def get_import_asset_script_path(scene: bpy.types.Scene) -> Path:
+    filename = bfu_export_nomenclature.bfu_export_nomenclature_props.get_file_import_asset_script_name(scene)
+    filename = bfu_basics.valid_file_name(filename)
+    return get_export_other_dirpath(scene) / filename
+
+
 def get_import_location()-> Path:
     """Get the path to import assets into Unreal Engine."""
     

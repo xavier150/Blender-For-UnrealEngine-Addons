@@ -16,6 +16,7 @@ import bpy
 from .. import bbpl
 from .. import bfu_basics
 from .. import bfu_export_logs
+from .. import bfu_export_nomenclature
 from . import bfu_export_text_files_asset_data
 from . import bfu_export_text_files_sequencer_data
 from . import bfu_export_text_files_utils
@@ -28,7 +29,7 @@ def write_all_data_files(exported_asset_log: List[bfu_export_logs.bfu_asset_expo
     if scene is None:
         raise ValueError("No active scene found!")
 
-    root_dirpath = Path(bpy.path.abspath(scene.bfu_export_other_file_path)).resolve()
+    root_dirpath = bfu_export_nomenclature.bfu_export_nomenclature_utils.get_export_other_dirpath(scene)
 
 
     # Export log
@@ -55,12 +56,11 @@ def write_all_data_files(exported_asset_log: List[bfu_export_logs.bfu_asset_expo
     # Asset data
     if scene.bfu_use_text_import_asset_script:
         json_data = bfu_export_text_files_asset_data.write_main_assets_data(exported_asset_log)
-        asset_data_fullpath = root_dirpath / "ImportAssetData.json"
+        asset_data_fullpath = bfu_export_nomenclature.bfu_export_nomenclature_utils.get_import_asset_data_path(scene)
         bfu_export_text_files_utils.export_single_json_file(json_data, asset_data_fullpath)
 
         source = bfu_path / "asset_import_script.py"
-        filename = bfu_basics.valid_file_name(scene.bfu_file_import_asset_script_name)
-        destination = root_dirpath / filename
+        destination = bfu_export_nomenclature.bfu_export_nomenclature_utils.get_import_asset_script_path(scene)
         if bfu_export_text_files_utils.is_read_only(destination):
             print(f"Cannot replace '{destination}': File is read-only.")
         else:
