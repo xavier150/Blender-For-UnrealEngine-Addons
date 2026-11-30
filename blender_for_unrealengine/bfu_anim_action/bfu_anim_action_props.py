@@ -35,28 +35,31 @@ def get_anim_action_export_enum_list() -> List[Tuple[str, str, str, str, int]]:
     return [
         (BFU_AnimActionExportEnum.EXPORT_AUTO.value,
             "Export auto",
-            "Export all actions connected to the bones names.",
+            "Export local actions with F-curves targeting the armature's bones. "
+            "In Blender 4.4 and later, the curves must be in a slot matching "
+            "the armature's last used slot identifier.",
             "FILE_SCRIPT",
             1),
         (BFU_AnimActionExportEnum.EXPORT_SPECIFIC_LIST.value,
             "Export specific list",
-            "Export only actions that are checked in the list.",
+            "Export existing actions checked in the action list.",
             "LINENUMBERS_ON",
             3),
         (BFU_AnimActionExportEnum.EXPORT_SPECIFIC_PREFIX.value,
             "Export specific prefix",
-            "Export only actions with a specific prefix" +
-            " or the beginning of the actions names.",
+            "Export actions whose names match the prefix pattern. "
+            "Matching is case-sensitive and supports wildcards.",
             "SYNTAX_ON",
             4),
         (BFU_AnimActionExportEnum.DONT_EXPORT.value,
             "Not exported",
-            "No action will be exported.",
+            "Do not export actions for this armature.",
             "MATPLANE",
             5),
         (BFU_AnimActionExportEnum.EXPORT_CURRENT.value,
             "Export Current",
-            "Export only the current actions.",
+            "Export only the armature's active action, if any. "
+            "Actions used only in NLA strips are not included.",
             "FILE_SCRIPT",
             6),
     ]
@@ -244,7 +247,7 @@ def register():
     bpy.types.Object.bfu_prefix_name_to_export = bpy.props.StringProperty(   # type: ignore[attr-defined]
         # properties used with ""export_specific_prefix" on bfu_anim_action_export_enum
         name="Prefix name",
-        description="Indicate the prefix of the actions that must be exported",
+        description="Case-sensitive action name prefix pattern; wildcards are supported",
         override={'LIBRARY_OVERRIDABLE'},
         maxlen=32,
         default="Example_",

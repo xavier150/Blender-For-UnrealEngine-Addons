@@ -13,6 +13,7 @@ from typing import List, Tuple, Set
 import bpy
 
 from .. import bbpl
+from ..bbpl.action.action_utils import RelevantActionMatch
 from .. import bfu_anim_nla
 from .. import bfu_debug_settings
 from .. import bfu_export_filter
@@ -51,7 +52,7 @@ def optimizated_asset_search(scene: bpy.types.Scene, objects: List[bpy.types.Obj
                 events.add_sub_event(f'Export Auto "{obj.name}" Prepare')
                 events.stop_last_and_start_new_event(f'Export Auto "{obj.name}" Loop actions')
                 for action in bbpl.action.action_utils.get_relevant_actions(
-                    [obj], bbpl.action.action_utils.RelevantActionMatch.SLOT_AND_FCURVE
+                    [obj], RelevantActionMatch.SLOT_AND_FCURVE
                 ):
                     armature_actions_map.append((obj, action))
                 events.stop_last_event()
