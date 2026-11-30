@@ -8,43 +8,53 @@
 # ----------------------------------------------
 
 import re
-from typing import Iterable, List, Optional, cast
+from enum import Enum
+from typing import Iterable, List, Set
 
 import bpy
-from bpy_extras import anim_utils
 
 _BONE_PATH = re.compile(r'^pose\.bones\["((?:\\.|[^"\\])*)"\](?:\.|\[|$)')
 
 
-def get_used_actions(obj: bpy.types.Object) -> List[bpy.types.Action]:
-    """Return the active action and all actions referenced by the object's NLA strips."""
-    animation_data = obj.animation_data
-    if animation_data is None:
-        return []
+class RelevantActionMatch(Enum):
+    SLOT = "slot"
+    FCURVE = "fcurve"
+    SLOT_OR_FCURVE = "slot_or_fcurve"
+    SLOT_AND_FCURVE = "slot_and_fcurve"
+
+
+def get_used_actions(objs: List[bpy.types.Object]) -> List[bpy.types.Action]:
+    """Return active and NLA actions referenced by any supplied object."""
     actions: List[bpy.types.Action] = []
-    if animation_data.action is not None:
-        actions.append(animation_data.action)
+    seen: Set[bpy.types.Action] = set()
+
+    def add(action: bpy.types.Action) -> None:
+        if action not in seen:
+            seen.add(action)
+            actions.append(action)
 
     def collect_strips(strips: Iterable[bpy.types.NlaStrip]) -> None:
         for strip in strips:
-            if strip.action is not None and strip.action not in actions:
-                actions.append(strip.action)
+            if strip.action is not None:
+                add(strip.action)
             if strip.type == 'META':
                 collect_strips(strip.strips)
 
-    for track in animation_data.nla_tracks:
-        collect_strips(track.strips)
+    for obj in objs:
+        animation_data = obj.animation_data
+        if animation_data is None:
+            continue
+        if animation_data.action is not None:
+            add(animation_data.action)
+        for track in animation_data.nla_tracks:
+            collect_strips(track.strips)
     return actions
 
 
 def _fcurves_match_armature(
-    obj: bpy.types.Object,
-    fcurves: List[bpy.types.FCurve],
+    bone_names: Set[str],
+    fcurves: Iterable[bpy.types.FCurve],
 ) -> bool:
-    if not isinstance(obj.data, bpy.types.Armature):
-        return False
-
-    bone_names = {bpy.utils.escape_identifier(bone.name) for bone in obj.data.bones}
     for fcurve in fcurves:
         match = _BONE_PATH.match(fcurve.data_path)
         if match is not None and match.group(1) in bone_names:
@@ -53,38 +63,75 @@ def _fcurves_match_armature(
     return False
 
 
-def get_relevant_actions(objs: List[bpy.types.Object]) -> List[bpy.types.Action]:
-    """Return local actions that animate bones on at least one supplied armature."""
+def get_relevant_actions(
+    objs: List[bpy.types.Object], match: RelevantActionMatch,
+) -> List[bpy.types.Action]:
+    """Return local actions matching the chosen criteria for any supplied armature."""
+    if match not in tuple(RelevantActionMatch):
+        raise ValueError(f"Unknown relevant action match: {match!r}.")
     relevant_actions: List[bpy.types.Action] = []
+    seen: Set[bpy.types.Action] = set()
 
     for obj in objs:
         if not isinstance(obj.data, bpy.types.Armature):
             continue
 
+        bone_names: Set[str] = (
+            {bpy.utils.escape_identifier(bone.name) for bone in obj.data.bones}
+            if match != RelevantActionMatch.SLOT else set()
+        )
+        slot_identifier = (
+            obj.animation_data.last_slot_identifier
+            if bpy.app.version >= (4, 4, 0) and obj.animation_data is not None else ""
+        )
         for action in bpy.data.actions:
-            if action.library:
+            if action.library or action in seen:
                 continue
 
             if bpy.app.version >= (4, 4, 0):
-                if obj.animation_data is None:
+                slot = action.slots.get(slot_identifier) if slot_identifier else None
+                if match in (RelevantActionMatch.SLOT, RelevantActionMatch.SLOT_OR_FCURVE) and slot is not None:
+                    seen.add(action)
+                    relevant_actions.append(action)
+                    continue
+                if match == RelevantActionMatch.SLOT or (
+                    match == RelevantActionMatch.SLOT_AND_FCURVE and slot is None
+                ):
                     continue
 
-                slot_identifier = obj.animation_data.last_slot_identifier
-                if slot_identifier not in action.slots:
-                    continue
-
-                slot = action.slots[slot_identifier]
-                channel_bag = cast(
-                    Optional[bpy.types.ActionChannelbag],
-                    anim_utils.action_get_channelbag_for_slot(action, slot),  # type: ignore
+                # AND checks the matching slot; the other modes search every slot.
+                slots = (
+                    [slot] if match == RelevantActionMatch.SLOT_AND_FCURVE and slot is not None
+                    else action.slots
                 )
-                if channel_bag is None:
-                    continue
-                fcurves = channel_bag.fcurves
+                matched = any(
+                    channelbag is not None and _fcurves_match_armature(bone_names, channelbag.fcurves)
+                    for layer in action.layers
+                    for strip in layer.strips if strip.type == 'KEYFRAME'
+                    for current_slot in slots
+                    for channelbag in (strip.channelbag(current_slot),)
+                )
             else:
-                fcurves = action.fcurves
+                if match == RelevantActionMatch.SLOT:
+                    continue
+                # Legacy actions have no slots; the curve criterion remains available.
+                matched = _fcurves_match_armature(bone_names, action.fcurves)
 
-            if _fcurves_match_armature(obj, fcurves) and action not in relevant_actions:
+            if matched:
+                seen.add(action)
                 relevant_actions.append(action)
 
     return relevant_actions
+
+
+def get_used_and_relevant_actions(
+    objs: List[bpy.types.Object], match: RelevantActionMatch,
+) -> List[bpy.types.Action]:
+    """Return relevant and used actions without duplicates."""
+    actions = get_relevant_actions(objs, match)
+    seen = set(actions)
+    for action in get_used_actions(objs):
+        if action not in seen:
+            seen.add(action)
+            actions.append(action)
+    return actions
