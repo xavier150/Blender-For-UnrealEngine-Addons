@@ -50,7 +50,9 @@ def optimizated_asset_search(scene: bpy.types.Scene, objects: List[bpy.types.Obj
             if action_export_enum.value == BFU_AnimActionExportEnum.EXPORT_AUTO.value:
                 events.add_sub_event(f'Export Auto "{obj.name}" Prepare')
                 events.stop_last_and_start_new_event(f'Export Auto "{obj.name}" Loop actions')
-                for action in bbpl.action.action_utils.get_relevant_actions([obj]):
+                for action in bbpl.action.action_utils.get_relevant_actions(
+                    [obj], bbpl.action.action_utils.RelevantActionMatch.SLOT_AND_FCURVE
+                ):
                     armature_actions_map.append((obj, action))
                 events.stop_last_event()
 
