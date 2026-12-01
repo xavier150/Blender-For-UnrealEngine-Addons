@@ -36,10 +36,11 @@ def draw_ui_object(layout: bpy.types.UILayout, context: bpy.types.Context, obj: 
             if panel:
                 # NLA
                 if is_skeletal_mesh:
-                    NLAAnim = panel.row()
+                    NLAAnim = panel.column()
                     NLAAnim.prop(obj, 'bfu_anim_nla_use')
                     NLAAnimChild = NLAAnim.column()
                     NLAAnimChild.enabled = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj)
+                    NLAAnimChild.prop(obj, 'bfu_anim_nla_export_prefix')
                     NLAAnimChild.prop(obj, 'bfu_anim_nla_export_name')
 
                 # NLA Time

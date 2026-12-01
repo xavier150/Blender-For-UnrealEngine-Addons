@@ -63,9 +63,10 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
 ####################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
+        prefix = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_prefix(data)
         if bpy.context:
-            return bpy.context.scene.bfu_anim_prefix_export_name  # type: ignore[attr-defined]
-        return ""
+            return bpy.context.scene.bfu_anim_prefix_export_name + prefix  # type: ignore[attr-defined]
+        return prefix
         
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
         if bpy.context:
@@ -110,13 +111,17 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
         asset_list: List[AssetToExport] = []
 
         # One asset per skeletal mesh.
-        asset_name = f"{data.name}_{data.bfu_anim_nla_export_name}"  # type: ignore[attr-defined]
+        nla_name = (
+            bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_prefix(data)
+            + bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_name(data)
+        )
+        asset_name = f"{data.name}_{nla_name}"
         asset = AssetToExport(self, asset_name, AssetType.ANIM_NLA)
         asset.set_import_name(self.get_package_file_name(data, without_extension=True))
         asset.set_import_dirpath(self.get_asset_import_directory_path(data))
 
         if search_mode.search_packages():
-            pak = asset.add_asset_package(data.bfu_anim_nla_export_name, ["NLA"])  # type: ignore[attr-defined]
+            pak = asset.add_asset_package(nla_name, ["NLA"])
             self.set_package_file(pak, data, details)
 
             if search_mode.search_package_content():

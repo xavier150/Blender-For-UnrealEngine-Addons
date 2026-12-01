@@ -46,6 +46,7 @@ def get_default_anim_nla_start_end_time_enum() -> str:
 def get_preset_values() -> List[str]:
     preset_values = [
         'obj.bfu_anim_nla_use',
+        'obj.bfu_anim_nla_export_prefix',
         'obj.bfu_anim_nla_export_name',
         'obj.bfu_anim_nla_start_end_time_enum',
         'obj.bfu_anim_nla_start_frame_offset',
@@ -60,6 +61,9 @@ def scene_get_animation_nla_properties_expanded(scene: bpy.types.Scene) -> bool:
 
 def get_object_anim_nla_use(obj: bpy.types.Object) -> bool:
     return obj.bfu_anim_nla_use  # type: ignore
+
+def get_object_anim_nla_export_prefix(obj: bpy.types.Object) -> str:
+    return obj.bfu_anim_nla_export_prefix  # type: ignore
 
 def get_object_anim_nla_export_name(obj: bpy.types.Object) -> str:
     return obj.bfu_anim_nla_export_name  # type: ignore
@@ -108,12 +112,21 @@ def register():
         default=False
         )
     
-    bpy.types.Object.bfu_anim_nla_export_name = bpy.props.StringProperty(  # type: ignore[attr-defined]
-        name="NLA export name",
-        description="Export NLA name (Don't work with Auto-Rig Pro for the moment.)",
+    bpy.types.Object.bfu_anim_nla_export_prefix = bpy.props.StringProperty(  # type: ignore[attr-defined]
+        name="NLA export prefix",
+        description="Recommended: set prefix in the linked rig, name in the animation file",
         override={'LIBRARY_OVERRIDABLE'},
         maxlen=64,
-        default="NLA_animation",
+        default="MyRig_",
+        subtype='FILE_NAME'
+        )
+
+    bpy.types.Object.bfu_anim_nla_export_name = bpy.props.StringProperty(  # type: ignore[attr-defined]
+        name="NLA export name",
+        description="Export NLA name",
+        override={'LIBRARY_OVERRIDABLE'},
+        maxlen=64,
+        default="MyAnimation",
         subtype='FILE_NAME'
         )
 
@@ -166,6 +179,7 @@ def unregister():
     del bpy.types.Object.bfu_anim_nla_end_frame_offset  # type: ignore[attr-defined]
     del bpy.types.Object.bfu_anim_nla_start_frame_offset  # type: ignore[attr-defined]
     del bpy.types.Object.bfu_anim_nla_export_name  # type: ignore[attr-defined]
+    del bpy.types.Object.bfu_anim_nla_export_prefix  # type: ignore[attr-defined]
     del bpy.types.Object.bfu_anim_nla_use  # type: ignore[attr-defined]
 
     del bpy.types.Scene.bfu_animation_nla_properties_expanded  # type: ignore[attr-defined]

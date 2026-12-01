@@ -54,6 +54,7 @@ def get_nonlinear_animation_file_name(obj: bpy.types.Object, fileType: str = ".f
     return bfu_basics.valid_file_name(
         bfu_export_nomenclature.bfu_export_nomenclature_props.get_anim_prefix_export_name(scene)
         + armature_name
+        + bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_prefix(obj)
         + bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_name(obj)
         + fileType
     )
