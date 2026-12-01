@@ -15,6 +15,35 @@ import bpy
 
 from .. import bbpl
 
+class BFU_AnimNLAExportTypeEnum(str, Enum):
+    PREFIX_NAME = "prefix_name"
+    PREFIX_FILE_NAME = "prefix_file_name"
+    PREFIX_SCENE_NAME = "prefix_scene_name"
+
+    @staticmethod
+    def default() -> "BFU_AnimNLAExportTypeEnum":
+        return BFU_AnimNLAExportTypeEnum.PREFIX_NAME
+
+    @classmethod
+    def _missing_(cls, value: object) -> "BFU_AnimNLAExportTypeEnum":
+        return cls.default()
+
+def get_anim_nla_export_type_enum_list() -> List[Tuple[str, str, str]]:
+    return [
+        (BFU_AnimNLAExportTypeEnum.PREFIX_NAME.value,
+            "Prefix + Name",
+            "Use custom prefix and a custom name"),
+        (BFU_AnimNLAExportTypeEnum.PREFIX_FILE_NAME.value,
+            "Prefix + File Name",
+            "Use custom prefix and current file name at the export"),
+        (BFU_AnimNLAExportTypeEnum.PREFIX_SCENE_NAME.value,
+            "Prefix + Scene Name",
+            "Use custom prefix and current scene name at the export"),
+    ]
+
+def get_default_anim_nla_export_type_enum() -> str:
+    return BFU_AnimNLAExportTypeEnum.default().value
+
 class BFU_AnimNLAStartEndTimeEnum(str, Enum):
     WITH_SCENEFRAMES = "with_sceneframes"
     WITH_CUSTOMFRAMES = "with_customframes"
@@ -46,6 +75,7 @@ def get_default_anim_nla_start_end_time_enum() -> str:
 def get_preset_values() -> List[str]:
     preset_values = [
         'obj.bfu_anim_nla_use',
+        'obj.bfu_anim_nla_export_type',
         'obj.bfu_anim_nla_export_prefix',
         'obj.bfu_anim_nla_export_name',
         'obj.bfu_anim_nla_start_end_time_enum',
@@ -61,6 +91,9 @@ def scene_get_animation_nla_properties_expanded(scene: bpy.types.Scene) -> bool:
 
 def get_object_anim_nla_use(obj: bpy.types.Object) -> bool:
     return obj.bfu_anim_nla_use  # type: ignore
+
+def get_object_anim_nla_export_type(obj: bpy.types.Object) -> BFU_AnimNLAExportTypeEnum:
+    return BFU_AnimNLAExportTypeEnum(obj.bfu_anim_nla_export_type)  # type: ignore
 
 def get_object_anim_nla_export_prefix(obj: bpy.types.Object) -> str:
     return obj.bfu_anim_nla_export_prefix  # type: ignore
@@ -112,6 +145,14 @@ def register():
         default=False
         )
     
+    bpy.types.Object.bfu_anim_nla_export_type = bpy.props.EnumProperty(  # type: ignore[attr-defined]
+        name="NLA export type",
+        description="Choose how to name the exported NLA animation",
+        override={'LIBRARY_OVERRIDABLE'},
+        items=get_anim_nla_export_type_enum_list(),
+        default=get_default_anim_nla_export_type_enum()
+        )
+
     bpy.types.Object.bfu_anim_nla_export_prefix = bpy.props.StringProperty(  # type: ignore[attr-defined]
         name="NLA export prefix",
         description="Recommended: set prefix in the linked rig, name in the animation file",
@@ -180,6 +221,7 @@ def unregister():
     del bpy.types.Object.bfu_anim_nla_start_frame_offset  # type: ignore[attr-defined]
     del bpy.types.Object.bfu_anim_nla_export_name  # type: ignore[attr-defined]
     del bpy.types.Object.bfu_anim_nla_export_prefix  # type: ignore[attr-defined]
+    del bpy.types.Object.bfu_anim_nla_export_type  # type: ignore[attr-defined]
     del bpy.types.Object.bfu_anim_nla_use  # type: ignore[attr-defined]
 
     del bpy.types.Scene.bfu_animation_nla_properties_expanded  # type: ignore[attr-defined]

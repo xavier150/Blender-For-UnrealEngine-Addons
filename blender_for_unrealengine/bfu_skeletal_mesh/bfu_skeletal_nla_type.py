@@ -81,7 +81,7 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
         return super().get_package_file_name(
             data,
             details,
-            desired_name=bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_name(data),
+            desired_name=bfu_anim_nla.bfu_anim_nla_utils.get_nla_export_name(data),
             without_extension=without_extension,
         )
 
@@ -113,7 +113,7 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
         # One asset per skeletal mesh.
         nla_name = (
             bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_prefix(data)
-            + bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_name(data)
+            + bfu_anim_nla.bfu_anim_nla_utils.get_nla_export_name(data)
         )
         asset_name = f"{data.name}_{nla_name}"
         asset = AssetToExport(self, asset_name, AssetType.ANIM_NLA)

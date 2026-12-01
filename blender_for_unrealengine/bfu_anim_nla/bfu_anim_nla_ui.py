@@ -37,11 +37,16 @@ def draw_ui_object(layout: bpy.types.UILayout, context: bpy.types.Context, obj: 
                 # NLA
                 if is_skeletal_mesh:
                     NLAAnim = panel.column()
-                    NLAAnim.prop(obj, 'bfu_anim_nla_use')
+                    NLAAnimRow = NLAAnim.row()
+                    NLAAnimRow.prop(obj, 'bfu_anim_nla_use')
+                    NLAAnimType = NLAAnimRow.column()
+                    NLAAnimType.enabled = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj)
+                    NLAAnimType.prop(obj, 'bfu_anim_nla_export_type', text="")
                     NLAAnimChild = NLAAnim.column()
                     NLAAnimChild.enabled = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj)
                     NLAAnimChild.prop(obj, 'bfu_anim_nla_export_prefix')
-                    NLAAnimChild.prop(obj, 'bfu_anim_nla_export_name')
+                    if bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_type(obj) == bfu_anim_nla.bfu_anim_nla_props.BFU_AnimNLAExportTypeEnum.PREFIX_NAME:
+                        NLAAnimChild.prop(obj, 'bfu_anim_nla_export_name')
 
                 # NLA Time
                 if obj.type != "CAMERA":
