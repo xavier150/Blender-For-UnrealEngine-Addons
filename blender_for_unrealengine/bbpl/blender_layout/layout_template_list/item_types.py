@@ -11,7 +11,7 @@
 
 import bpy
 import fnmatch
-from typing import Optional, Any
+from typing import Optional, Any, List
 from . import utils
 
 
@@ -40,8 +40,7 @@ class BBPL_UL_TemplateItemDraw(bpy.types.UIList):
         index: Optional[int],
         flt_flag: Optional[int]
     ) -> None:
-        # Categories mode: the list shows `display_rows`, `item` is a row that is either a category
-        # header or a reference to a real item. Subclasses should override draw_item_content().
+        # Category rows reference real items or draw a header.
         if getattr(data, "use_categories", False):
             if item.is_category:  # type: ignore
                 tria_icon = 'TRIA_DOWN' if data.is_category_expanded(item.category) else 'TRIA_RIGHT'  # type: ignore
@@ -49,13 +48,14 @@ class BBPL_UL_TemplateItemDraw(bpy.types.UIList):
                 return
 
             collection = data.template_collection  # type: ignore
-            if not 0 <= item.item_index < len(collection):  # type: ignore
+            item_index = item.item_index  # type: ignore
+            if not 0 <= item_index < len(collection):
                 layout.label(text="", icon='ERROR')
                 return
             if item.category != "":  # type: ignore
                 layout = layout.row(align=True)
                 layout.separator(factor=2.0)
-            self.draw_item_content(context, layout, data, collection[item.item_index], icon, active_data, active_property, item.item_index, flt_flag)  # type: ignore
+            self.draw_item_content(context, layout, data, collection[item_index], icon, active_data, active_property, item_index, flt_flag)
             return
 
         self.draw_item_content(context, layout, data, item, icon, active_data, active_property, index, flt_flag)
@@ -95,12 +95,11 @@ class BBPL_UL_TemplateItemDraw(bpy.types.UIList):
     def filter_items(self, context: bpy.types.Context, data: Any, propname: str):  # type: ignore
         items = getattr(data, propname)
         helper_funcs = bpy.types.UI_UL_list
-        flt_flags = []
-        flt_neworder = []
+        flt_flags: List[int] = []
+        flt_neworder: Optional[List[int]] = []
 
         if getattr(data, "use_categories", False):
-            # Rows are already ordered by sync_display_rows(). Name filter applies to the real items,
-            # category headers always stay visible.
+            # Category headers always stay visible.
             flt_flags = [self.bitflag_filter_item] * len(items)
             if self.filter_name:
                 pattern = "*" + self.filter_name + "*"
@@ -112,7 +111,7 @@ class BBPL_UL_TemplateItemDraw(bpy.types.UIList):
                         flt_flags[index] &= ~self.bitflag_filter_item
             return flt_flags, flt_neworder
 
-        # Default UIList behavior (name filter / alphabetical sort). Invert and reverse are handled by Blender.
+        # Invert and reverse are handled by Blender.
         if self.filter_name:
             flt_flags = helper_funcs.filter_items_by_name(self.filter_name, self.bitflag_filter_item, items, "name")  # type: ignore
         if not flt_flags:

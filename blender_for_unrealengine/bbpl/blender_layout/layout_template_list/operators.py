@@ -13,17 +13,13 @@ import bpy
 from . import utils
 
 
-def get_template_from_button(button):  # type: ignore
-    return utils.resolve_template(button.target_id_data_type, button.target_id_data_name, button.target_id_data_path)  # type: ignore
-
 class BBPL_OT_TemplateButtonBase(bpy.types.Operator):
     bl_label = "Template Actions"
     bl_options = {'REGISTER'}  # type: ignore
 
-    target_id_data_path: bpy.props.StringProperty()  # type: ignore
-    target_id_data_name: bpy.props.StringProperty()  # type: ignore
-    target_id_data_type: bpy.props.StringProperty()  # type: ignore
-    target_variable_name: bpy.props.StringProperty()  # type: ignore
+    @classmethod
+    def poll(cls, context: bpy.types.Context) -> bool:
+        return isinstance(getattr(context, utils.TEMPLATE_CONTEXT_KEY, None), bpy.types.PropertyGroup)
 
 
 # ----------------- Init Class Functions ----------------
@@ -40,8 +36,8 @@ def create_template_button_duplicate_class(TemplateButtonBase):  # type: ignore
         bl_idname = utils.get_template_button_idname("duplicate")
         bl_description = "Duplicate active item and insert the copy immediately after it."
 
-        def invoke(self, context, event):  # type: ignore
-            template = get_template_from_button(self)  # type: ignore
+        def invoke(self, context: bpy.types.Context, event):  # type: ignore
+            template = getattr(context, utils.TEMPLATE_CONTEXT_KEY)
             itemToCopy = template.get_active_item()  # type: ignore
             if itemToCopy is None:
                 self.report({'WARNING'}, "No active item to duplicate.")
@@ -67,8 +63,8 @@ def create_template_button_add_class(TemplateButtonBase):  # type: ignore
         bl_idname = utils.get_template_button_idname("add")
         bl_description = "Add item after the active item."
 
-        def invoke(self, context, event):  # type: ignore
-            template = get_template_from_button(self)  # type: ignore
+        def invoke(self, context: bpy.types.Context, event):  # type: ignore
+            template = getattr(context, utils.TEMPLATE_CONTEXT_KEY)
             template.template_collection.add()  # type: ignore
             last_index = len(template.template_collection)-1  # type: ignore
             new_index = min(template.active_template_property + 1, last_index)  # type: ignore
@@ -89,8 +85,8 @@ def create_template_button_remove_class(TemplateButtonBase):  # type: ignore
         bl_idname = utils.get_template_button_idname("remove")
         bl_description = "Remove item."
 
-        def invoke(self, context, event):  # type: ignore
-            template = get_template_from_button(self)  # type: ignore
+        def invoke(self, context: bpy.types.Context, event):  # type: ignore
+            template = getattr(context, utils.TEMPLATE_CONTEXT_KEY)
             template.template_collection.remove(template.active_template_property)  # type: ignore
             template.active_template_property -= 1  # type: ignore
             if template.active_template_property < 0:  # type: ignore
@@ -108,8 +104,8 @@ def create_template_button_moveup_class(TemplateButtonBase):  # type: ignore
         bl_idname = utils.get_template_button_idname("moveup")
         bl_description = "Move items up."
 
-        def invoke(self, context, event):  # type: ignore
-            template = get_template_from_button(self)  # type: ignore
+        def invoke(self, context: bpy.types.Context, event):  # type: ignore
+            template = getattr(context, utils.TEMPLATE_CONTEXT_KEY)
             new_item = template.template_collection.move(template.active_template_property, template.active_template_property - 1)  # type: ignore
             if template.active_template_property > 0:  # type: ignore
                 template.active_template_property -= 1  # type: ignore
@@ -126,8 +122,8 @@ def create_template_button_movedown_class(TemplateButtonBase):  # type: ignore
         bl_idname = utils.get_template_button_idname("movedown")
         bl_description = "Move items down."
 
-        def invoke(self, context, event):  # type: ignore
-            template = get_template_from_button(self)  # type: ignore
+        def invoke(self, context: bpy.types.Context, event):  # type: ignore
+            template = getattr(context, utils.TEMPLATE_CONTEXT_KEY)
             new_item = template.template_collection.move(template.active_template_property, template.active_template_property + 1)  # type: ignore
             if template.active_template_property < len(template.template_collection) - 1:  # type: ignore
                 template.active_template_property += 1  # type: ignore

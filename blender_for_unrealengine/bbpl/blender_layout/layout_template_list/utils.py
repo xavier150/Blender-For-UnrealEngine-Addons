@@ -11,6 +11,8 @@ import bpy
 from typing import Optional, Any
 from ... import __internal__
 
+TEMPLATE_CONTEXT_KEY = __internal__.utils.get_reduced_package_name() + "_bbpl_template"
+
 def get_template_button_idname(name: str) -> str:
     return __internal__.utils.get_data_operator_idname("tpl_btn_" + name)  # type: ignore
 
@@ -21,8 +23,7 @@ def get_operator_class_name(name: str) -> str:
     return __internal__.utils.get_operator_class_name(name)  # type: ignore
 
 # ----------------- Template resolution ----------------
-# A template (list PropertyGroup) is referenced by its ID owner and its RNA path so operators
-# and deferred callbacks can find it back without holding a direct reference.
+# Deferred callbacks use the ID owner and RNA path; buttons use a layout context pointer.
 
 def get_template_id_data_type(template: Any) -> Optional[str]:
     if isinstance(template.id_data, bpy.types.Scene):
@@ -44,13 +45,3 @@ def resolve_template(id_data_type: str, id_data_name: str, id_data_path: str) ->
         return id_data.path_resolve(id_data_path)
     except ValueError:
         return None
-
-def send_template_data_on_button(button: Any, template: Any) -> None:
-    data_type = get_template_id_data_type(template)
-    if data_type is None:
-        return
-
-    button.target_id_data_path = template.path_from_id()
-    button.target_id_data_name = template.id_data.name
-    button.target_id_data_type = data_type
-    button.target_variable_name = template.get_name()

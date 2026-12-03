@@ -12,6 +12,7 @@
 
 import bpy
 from typing import List, Tuple
+
 from . import utils
 from . import category_types
 
@@ -25,12 +26,13 @@ def create_template_list_class(TemplateItem, TemplateItemDraw):  # type: ignore
         # When enabled the template_list shows `display_rows` (synced from template_collection)
         # instead of the collection itself; rows/maxrows are ignored.
         use_categories = False
-        active_template_property: bpy.props.IntProperty(default = 0, update = category_types.on_active_template_property_update)  # type: ignore
+        # Selection is UI state, not an animation channel.
+        active_template_property: bpy.props.IntProperty(default = 0, options=set(), update = category_types.on_active_template_property_update)  # type: ignore
         rows: bpy.props.IntProperty(default = 6)  # type: ignore
         maxrows: bpy.props.IntProperty(default = 6)  # type: ignore
         category_states: bpy.props.CollectionProperty(type = category_types.BBPL_UI_TemplateCategoryState_CUSTOM_CLASS)  # type: ignore
         display_rows: bpy.props.CollectionProperty(type = category_types.BBPL_UI_TemplateDisplayRow_CUSTOM_CLASS)  # type: ignore
-        active_display_row: bpy.props.IntProperty(default = 0, update = category_types.on_active_display_row_update)  # type: ignore
+        active_display_row: bpy.props.IntProperty(default = 0, options=set(), update = category_types.on_active_display_row_update)  # type: ignore
 
 
         def __len__(self):
@@ -63,14 +65,6 @@ def create_template_list_class(TemplateItem, TemplateItemDraw):  # type: ignore
         def get_active_item(self):  # type: ignore
             if 0 <= self.active_template_property < len(self.template_collection):  # type: ignore
                 return self.template_collection[self.active_template_property]  # type: ignore
-
-        def get_name(self):
-            if bpy.app.version >= (3, 0, 0):
-                prop_name = self.id_properties_ensure().name
-                return prop_name
-            else:
-                prop_name = self.path_from_id()
-                return prop_name
 
         # ----------------- Categories ----------------
 
@@ -163,6 +157,7 @@ def create_template_list_class(TemplateItem, TemplateItemDraw):  # type: ignore
         # ----------------- Draw ----------------
 
         def draw(self, layout: bpy.types.UILayout) -> bpy.types.UILayout:
+
             template_row = layout.row()
             if self.template_collection_uilist_class_name == "":
                 print("template_collection_uilist_class_name was not set!")
@@ -188,20 +183,24 @@ def create_template_list_class(TemplateItem, TemplateItemDraw):  # type: ignore
                     maxrows=self.maxrows,  # type: ignore
                     )
 
-
             template_column = template_row.column(align=True)
-            button_add = template_column.operator(utils.get_template_button_idname("add"), icon='ADD', text="")  # type: ignore
-            utils.send_template_data_on_button(button_add, self)
-            button_remove = template_column.operator(utils.get_template_button_idname("remove"), icon='REMOVE', text="")  # type: ignore
-            utils.send_template_data_on_button(button_remove, self)
-            button_moveup = template_column.operator(utils.get_template_button_idname("moveup"), icon='TRIA_UP', text="")  # type: ignore
-            utils.send_template_data_on_button(button_moveup, self)
-            button_movedown = template_column.operator(utils.get_template_button_idname("movedown"), icon='TRIA_DOWN', text="")  # type: ignore
-            utils.send_template_data_on_button(button_movedown, self)
-            duplicate_row = template_column.row(align=True)
-            duplicate_row.enabled = self.get_active_item() is not None
-            button_duplicate = duplicate_row.operator(utils.get_template_button_idname("duplicate"), icon='ADD', text="")  # type: ignore
-            utils.send_template_data_on_button(button_duplicate, self)
+
+            template_column.context_pointer_set(utils.TEMPLATE_CONTEXT_KEY, self)
+
+            for name, icon in (
+                ("add", 'ADD'),
+                ("remove", 'REMOVE'),
+                ("moveup", 'TRIA_UP'),
+                ("movedown", 'TRIA_DOWN'),
+                ("duplicate", 'ADD'),
+            ):
+                button_layout = template_column
+                if name == "duplicate":
+                    button_layout = template_column.row(align=True)
+                    button_layout.enabled = self.get_active_item() is not None
+                operator_id = utils.get_template_button_idname(name)
+                button_layout.operator(operator_id, icon=icon, text="")  # type: ignore
+
             return template_row
 
 
