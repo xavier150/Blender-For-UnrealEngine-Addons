@@ -8,6 +8,7 @@ Release Logs: https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/
 - New: Added a per-object NLA export prefix and a choice for custom naming.
     (Custom, File Name, Scene Name)
 - Changed: Check Potential Issues now prints full warnings and errors in the console.
+- Changed: Better UI optimization and template lists.
 - Fixed: Import fail in Unreal Engine 4.27
     (Typing: old Python versions require typing.List[] instead of list[])
 - Fixed: Vertex Color is not exported with the option Active Render when the active render use index 0.

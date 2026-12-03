@@ -52,7 +52,8 @@ class BFU_PT_BlenderForUnrealObject(bpy.types.Panel):
     bl_category = "Unreal Engine"
 
     def draw(self, context: bpy.types.Context):
-
+        import datetime
+        
         layout = self.layout
         if layout is None:
             return
@@ -63,7 +64,7 @@ class BFU_PT_BlenderForUnrealObject(bpy.types.Panel):
 
         # Extension details
         events.add_sub_event("Draw Extension Details")
-        events.stop_last_and_start_new_event("S1")
+        events.add_sub_event("S1")
         credit_box = layout.box()
         credit_box.label(text=bpy.app.translations.pgettext("Unreal Engine Assets Exporter by Xavier Loux. (BleuRaven)", "interface.intro"))
         credit_box.label(text='Version '+ addon_cached_propertys.ADDON_VERSION_STR)
@@ -145,7 +146,6 @@ class BFU_PT_BlenderForUnrealObject(bpy.types.Panel):
 
         events.stop_last_event()
         bfu_debug_settings.stop_draw_record_and_print()
-
 
 # -------------------------------------------------------------------
 #   Register & Unregister

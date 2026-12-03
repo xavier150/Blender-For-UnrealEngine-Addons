@@ -12,12 +12,14 @@ from typing import TYPE_CHECKING, List
 import bpy
 
 from .. import bbpl
+from .. import bfu_debug_settings
 
 
 BBPL_UI_TemplateItem = bbpl.blender_layout.layout_template_list.types.create_template_item_class()
 BBPL_UL_TemplateItemDraw = bbpl.blender_layout.layout_template_list.types.create_template_item_draw_class()
 BBPL_UI_TemplateList = bbpl.blender_layout.layout_template_list.types.create_template_list_class(BBPL_UI_TemplateItem, BBPL_UL_TemplateItemDraw)
 
+# Export switches must not trigger animation-state RNA path searches during UI redraw.
 class BFU_UI_ModularSkeletalSpecifiedPartsTargetItem(BBPL_UI_TemplateItem): # Item class (bpy.types.PropertyGroup)
 
 
@@ -29,7 +31,8 @@ class BFU_UI_ModularSkeletalSpecifiedPartsTargetItem(BBPL_UI_TemplateItem): # It
     else:
         enabled: bpy.props.BoolProperty(
             name="Use",
-            default=True
+            default=True,
+            options=set(),
             )
 
         target_type: bpy.props.EnumProperty(
@@ -40,6 +43,7 @@ class BFU_UI_ModularSkeletalSpecifiedPartsTargetItem(BBPL_UI_TemplateItem): # It
                 ('COLLECTION', 'Collection', 'Use a Collection as the target'),
             ],
             default='OBJECT',
+            options=set(),
         )
 
         obj: bpy.props.PointerProperty(
@@ -103,7 +107,8 @@ class BFU_UI_ModularSkeletalSpecifiedPartsMeshItem(BBPL_UI_TemplateItem): # Item
     else:
         enabled: bpy.props.BoolProperty(
             name="Use",
-            default=True
+            default=True,
+            options=set(),
             )
 
         name: bpy.props.StringProperty(
@@ -175,19 +180,22 @@ class BFU_UI_ModularSkeletalSpecifiedPartsMeshs(BBPL_UI_TemplateList): # Draw It
         return item.category
 
     def draw(self, layout: bpy.types.UILayout):
-        super().draw(layout)
+        with bfu_debug_settings.draw_event("Draw modular skeletal parts editor"):
+            with bfu_debug_settings.draw_event("Main BBPL list"):
+                super().draw(layout)
 
-        box = layout.box()  # Create a box in the current layout
-        item = self.get_active_item()
-        box
-        if item:
-            prop_data = box.column()
-            prop_data.enabled = item.enabled
-            prop_data.prop(item, "name")
-            prop_data.prop(item, "category")
-            prop_data.prop(item, "sub_folder")
+            box = layout.box()
+            item = self.get_active_item()
+            if item:
+                with bfu_debug_settings.draw_event("Active part fields"):
+                    prop_data = box.column()
+                    prop_data.enabled = item.enabled
+                    prop_data.prop(item, "name")
+                    prop_data.prop(item, "category")
+                    prop_data.prop(item, "sub_folder")
 
-            item.skeletal_parts.draw(box).enabled = item.enabled
+                with bfu_debug_settings.draw_event("Target BBPL list"):
+                    item.skeletal_parts.draw(box).enabled = item.enabled
 
 
 # -------------------------------------------------------------------

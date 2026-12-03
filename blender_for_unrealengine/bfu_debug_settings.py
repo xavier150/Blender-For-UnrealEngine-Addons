@@ -8,7 +8,8 @@
 # ----------------------------------------------
 
 import time
-from typing import List
+from contextlib import contextmanager
+from typing import Iterator, List
 
 from . import bpl
 
@@ -45,8 +46,8 @@ class debug_event():
                 str_ms_time = bpl.color_set.yellow(f"{elapsed_time * 1000:.4f} ms")
                 print(f"'{print_name}' took {str_ms_time}")
 
-            for sub_event in self.sub_events:
-                sub_event.print_state(print_name)
+        for sub_event in self.sub_events:
+            sub_event.print_state(print_name)
 
 
 current_record: List[debug_event] = []
@@ -55,6 +56,7 @@ current_record: List[debug_event] = []
 def start_draw_record() -> None:
     if PRINT_DRAW_DEBUG_TIMES:
         current_record.clear()
+        root_events.current_events.clear()
 
 def stop_draw_record_and_print() -> None:
     if PRINT_DRAW_DEBUG_TIMES:
@@ -64,6 +66,7 @@ def stop_draw_record_and_print() -> None:
         for record in current_record:
             record.print_state()
         current_record.clear()
+        root_events.current_events.clear()
 
 
 class event_helper():
@@ -108,3 +111,21 @@ class event_helper():
         return self.new_event(name)
     
 root_events = event_helper()
+
+
+@contextmanager
+def draw_event(name: str) -> Iterator[None]:
+    if not PRINT_DRAW_DEBUG_TIMES:
+        yield
+        return
+
+    owns_record = not root_events.current_events
+    if owns_record:
+        start_draw_record()
+    root_events.add_sub_event(name)
+    try:
+        yield
+    finally:
+        root_events.stop_last_event()
+        if owns_record:
+            stop_draw_record_and_print()
