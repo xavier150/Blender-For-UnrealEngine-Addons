@@ -11,9 +11,12 @@ import importlib
 
 import bpy
 
+from . import bfu_asset_preview_utils
 from . import bfu_asset_preview_operators
 from . import bfu_asset_preview_ui
 
+if "bfu_asset_preview_utils" in locals():
+    importlib.reload(bfu_asset_preview_utils)
 if "bfu_asset_preview_operators" in locals():
     importlib.reload(bfu_asset_preview_operators)
 if "bfu_asset_preview_ui" in locals():

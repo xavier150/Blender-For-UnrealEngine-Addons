@@ -35,7 +35,7 @@ def draw_export_ui(
 
             # Export button :
             checkButton = panel.row(align=True)
-            checkButton.operator("object.checkpotentialerror", icon='FILE_TICK')
+            checkButton.operator("object.checkpotentialissues", icon='FILE_TICK')
             checkButton.operator("object.openpotentialerror", icon='LOOP_BACK', text="")
 
             exportButton = panel.row()

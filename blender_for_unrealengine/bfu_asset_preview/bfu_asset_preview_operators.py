@@ -8,13 +8,15 @@
 # ----------------------------------------------
 
 
-from typing import TYPE_CHECKING, Set
+import json
+from typing import Any, TYPE_CHECKING, Set
 
 import bpy
 
 from .. import bfu_cached_assets
 from ..bfu_assets_manager.bfu_asset_manager_type import AssetToSearch, AssetDataSearchMode
 from . import bfu_asset_preview_ui
+from . import bfu_asset_preview_utils
 
 class BFU_OT_ShowAssetToExport(bpy.types.Operator):
     bl_label = "Show asset(s)"
@@ -70,6 +72,22 @@ class BFU_OT_OpenShowAssetToExport(bpy.types.Operator):
             bfu_asset_preview_ui.draw_assets_list(layout, context, asset_to_search, final_asset_list_to_export)
 
 
+class BFU_OT_PreviewExportPaths(bpy.types.Operator):
+    bl_label = "Preview Export Paths"
+    bl_idname = "object.preview_export_paths"
+    bl_description = "Print the planned export and Unreal import paths as JSON"
+
+    def execute(self, context: bpy.types.Context) -> Set[Any]:
+        if context.scene is None:
+            self.report({'WARNING'}, "No active scene found.")
+            return {'CANCELLED'}
+
+        cache = bfu_cached_assets.bfu_cached_assets_blender_class.get_final_asset_cache()
+        assets = cache.get_final_asset_list(AssetToSearch.ALL_ASSETS, AssetDataSearchMode.FULL, force_cache_update=True)
+        print(json.dumps(bfu_asset_preview_utils.get_asset_paths(assets)), flush=True)
+        return {'FINISHED'}
+
+
 # -------------------------------------------------------------------
 #   Register & Unregister
 # -------------------------------------------------------------------
@@ -77,6 +95,7 @@ class BFU_OT_OpenShowAssetToExport(bpy.types.Operator):
 classes = (
     BFU_OT_ShowAssetToExport,
     BFU_OT_OpenShowAssetToExport,
+    BFU_OT_PreviewExportPaths,
 )
 
 

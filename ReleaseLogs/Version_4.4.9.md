@@ -7,6 +7,12 @@ Release Logs: https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/
 - New: You can now add categories for modular skeletal mesh items in the Blender UI using the new "Category" property.
 - New: Added a per-object NLA export prefix and a choice for custom naming.
     (Custom, File Name, Scene Name)
+- New: Add API commands for external calls.
+    - `bpy.ops.object.checkpotentialissues(show_popup=False)` to check issues without opening the popup.
+    - `bpy.ops.object.print_import_asset_data_path()` to print the absolute asset import data path.
+    - `bpy.ops.object.print_import_asset_script_path()` to print the absolute asset import script path.
+    - `bpy.ops.object.get_export_paths()` to print both import file paths as JSON.
+    - `bpy.ops.object.preview_export_paths()` to print the planned asset export and Unreal import paths as JSON.
 - Changed: Check Potential Issues now prints full warnings and errors in the console.
 - Changed: Better UI optimization and template lists.
 - Fixed: Import fail in Unreal Engine 4.27

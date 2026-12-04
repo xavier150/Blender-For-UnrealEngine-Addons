@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 
-from typing import List, Dict, Set, Any
+from typing import List, Dict, Set, Any, TYPE_CHECKING
 
 import bpy
 
@@ -17,11 +17,19 @@ from . import bfu_check_list
 from . import bfu_check_utils
 from .bfu_check_props import ISSUE_TYPE_LABELS
 
-class BFU_OT_CheckPotentialErrorPopup(bpy.types.Operator):
+class BFU_OT_CheckPotentialIssuesPopup(bpy.types.Operator):
     bl_label = "Check Potential Issues"
-    bl_idname = "object.checkpotentialerror"
+    bl_idname = "object.checkpotentialissues"
     bl_description = "Check potential issues on assets to export."
     text = "none"
+    if TYPE_CHECKING:
+        show_popup: bool
+    else:
+        show_popup: bpy.props.BoolProperty(  # type: ignore
+            name="Show Popup",
+            description="Show the potential issues popup after checking",
+            default=True,
+        )
 
     def execute(self, context: bpy.types.Context) -> Set[Any]:
         invoke_info = ""
@@ -36,7 +44,8 @@ class BFU_OT_CheckPotentialErrorPopup(bpy.types.Operator):
             if x < len(all_info)-1:
                 invoke_info += "\n"
 
-        bpy.ops.object.openpotentialerror("INVOKE_DEFAULT", invoke_info=invoke_info)  # type: ignore
+        if self.show_popup:
+            bpy.ops.object.openpotentialerror("INVOKE_DEFAULT", invoke_info=invoke_info)  # type: ignore
         return {'FINISHED'}
 
 class BFU_OT_OpenPotentialErrorPopup(bpy.types.Operator):
@@ -177,7 +186,7 @@ class BFU_OT_OpenPotentialErrorPopup(bpy.types.Operator):
 # -------------------------------------------------------------------
 
 classes = (
-    BFU_OT_CheckPotentialErrorPopup,
+    BFU_OT_CheckPotentialIssuesPopup,
     BFU_OT_OpenPotentialErrorPopup,
     BFU_OT_OpenPotentialErrorPopup.BFU_OT_FixitTarget,
     BFU_OT_OpenPotentialErrorPopup.BFU_OT_SelectObjectButton,
