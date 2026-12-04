@@ -8,7 +8,9 @@
 # ----------------------------------------------
 
 
+import contextlib
 import json
+import sys
 from typing import Any, TYPE_CHECKING, Set
 
 import bpy
@@ -83,8 +85,12 @@ class BFU_OT_PreviewExportPaths(bpy.types.Operator):
             return {'CANCELLED'}
 
         cache = bfu_cached_assets.bfu_cached_assets_blender_class.get_final_asset_cache()
-        assets = cache.get_final_asset_list(AssetToSearch.ALL_ASSETS, AssetDataSearchMode.FULL, force_cache_update=True)
-        print(json.dumps(bfu_asset_preview_utils.get_asset_paths(assets)), flush=True)
+        # Redirect the asset scan output (warnings, debug prints) to stderr
+        # so stdout stays pure JSON for external consumers.
+        with contextlib.redirect_stdout(sys.stderr):
+            assets = cache.get_final_asset_list(AssetToSearch.ALL_ASSETS, AssetDataSearchMode.FULL, force_cache_update=True)
+            asset_paths = bfu_asset_preview_utils.get_asset_paths(assets)
+        print(json.dumps(asset_paths), flush=True)
         return {'FINISHED'}
 
 
