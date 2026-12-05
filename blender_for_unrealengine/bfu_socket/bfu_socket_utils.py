@@ -168,8 +168,10 @@ def get_skeletal_mesh_socket_data(obj: bpy.types.Object, invert_ordered: bool = 
         else:
             b = socket_parent.data.bones[socket.parent_bone]
 
+        # get_skeletal_mesh_socket_data should get the data without doing any pose resets
+        # TODO: What was the use? I commented it out for now.
+        # bbpl.anim_utils.reset_armature_pose(socket_parent)
 
-        bbpl.anim_utils.reset_armature_pose(socket_parent)
         # GetRelativePosition
         bml: mathutils.Matrix = b.matrix_local  # Bone
         am: mathutils.Matrix = socket_parent.matrix_world  # Armature
