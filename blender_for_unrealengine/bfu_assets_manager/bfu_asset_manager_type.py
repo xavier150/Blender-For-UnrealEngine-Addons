@@ -19,6 +19,7 @@ from .. import bfu_addon_prefs
 from .. import bfu_base_collection
 from .. import bfu_base_object
 from .. import bfu_basics
+from .. import bfu_utils
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 
 class AssetToSearch(Enum):
@@ -305,6 +306,21 @@ class AssetToExport:
 
     def set_import_dirpath(self, new_import_dirpath: Path) -> None:
         self.import_dirpath = new_import_dirpath
+
+    def get_predicted_unreal_asset_name(self) -> str:
+        # Predicted asset name in Unreal Engine after import.
+        # Use the same clean up as the import script.
+        # (import_module_unreal_utils.clean_filename_for_unreal)
+        return bfu_utils.clean_filename_for_unreal(self.import_name)
+
+    def get_predicted_unreal_import_dirpath(self) -> str:
+        # Predicted import directory in Unreal Engine.
+        # Same logic as destination_path in the import script. (asset_import.py)
+        return "/" + self.import_dirpath.as_posix()
+
+    def get_predicted_unreal_asset_path(self) -> str:
+        # Predicted full asset path in Unreal Engine after import.
+        return f"{self.get_predicted_unreal_import_dirpath()}/{self.get_predicted_unreal_asset_name()}"
 
 # ###################################################################
 

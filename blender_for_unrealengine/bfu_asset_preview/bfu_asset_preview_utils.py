@@ -25,6 +25,6 @@ def get_asset_paths(assets: List[AssetToExport]) -> Dict[str, List[str]]:
             export_paths.append(str(asset.additional_data.file.get_full_path()))
 
         if any(package.file is not None for package in asset.asset_packages):
-            import_paths.append((asset.import_dirpath / asset.import_name).as_posix())
+            import_paths.append(asset.get_predicted_unreal_asset_path())
 
     return {"export_paths": export_paths, "import_paths": import_paths}
