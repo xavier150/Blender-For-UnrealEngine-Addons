@@ -28,8 +28,8 @@ def create_template_list_class(TemplateItem, TemplateItemDraw):  # type: ignore
         use_categories = False
         # Selection is UI state, not an animation channel.
         active_template_property: bpy.props.IntProperty(default = 0, options=set(), update = category_types.on_active_template_property_update)  # type: ignore
-        rows: bpy.props.IntProperty(default = 6)  # type: ignore
-        maxrows: bpy.props.IntProperty(default = 6)  # type: ignore
+        rows: bpy.props.IntProperty(default = 6, options=set())  # type: ignore
+        maxrows: bpy.props.IntProperty(default = 6, options=set())  # type: ignore
         category_states: bpy.props.CollectionProperty(type = category_types.BBPL_UI_TemplateCategoryState_CUSTOM_CLASS)  # type: ignore
         display_rows: bpy.props.CollectionProperty(type = category_types.BBPL_UI_TemplateDisplayRow_CUSTOM_CLASS)  # type: ignore
         active_display_row: bpy.props.IntProperty(default = 0, options=set(), update = category_types.on_active_display_row_update)  # type: ignore

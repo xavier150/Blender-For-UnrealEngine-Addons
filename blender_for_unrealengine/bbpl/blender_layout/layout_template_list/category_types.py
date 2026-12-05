@@ -21,14 +21,15 @@ class BBPL_UI_TemplateCategoryState(bpy.types.PropertyGroup):
     expanded: bpy.props.BoolProperty(  # type: ignore
         name="Expanded",
         description="Click to expand / collapse",
-        default=True
+        default=True,
+        options=set()
         )  # type: ignore
 
 class BBPL_UI_TemplateDisplayRow(bpy.types.PropertyGroup):
     # A row shown by the template_list in categories mode: a category header or a real item reference.
-    is_category: bpy.props.BoolProperty(default=False)  # type: ignore
+    is_category: bpy.props.BoolProperty(default=False, options=set())  # type: ignore
     category: bpy.props.StringProperty()  # type: ignore
-    item_index: bpy.props.IntProperty(default=-1)  # type: ignore
+    item_index: bpy.props.IntProperty(default=-1, options=set())  # type: ignore
 
 # ----------------- Selection sync ----------------
 
