@@ -53,7 +53,6 @@ def process_nla_anim_export(
     mesh_parts: List[bpy.types.Object],
     frame_range: Optional[Tuple[float, float]]
 ) -> bool:
-
     '''
     #####################################################
             #NLA ANIMATION
@@ -80,6 +79,7 @@ def process_nla_anim_export(
     # Save asset data before export like transforms, animation data, etc.
     # So can be restored after export.
     saved_simplify: SaveUserRenderSimplify = SaveUserRenderSimplify()
+    saved_transform = bbpl.utils.SaveTransformObject(armature) if is_library else None
     saved_scene_name: bfu_export.bfu_export_utils.SaveSceneName = bfu_export.bfu_export_utils.SaveSceneName()
     saved_selection_names = bfu_export.bfu_export_utils.SavedObjectNames()
     saved_selection_names.save_new_name(armature)
@@ -335,6 +335,9 @@ def process_nla_anim_export(
             data.remove_data()
 
         duplicate_data.reset_duplicate_name_after_export()
+
+    if saved_transform:
+        saved_transform.reset_object_transform()
 
     for obj in scene.objects:
         bfu_utils.clear_all_bfu_temp_vars(obj)

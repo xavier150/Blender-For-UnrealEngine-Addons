@@ -35,3 +35,4 @@ Release Logs: https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/
 - Fixed: With glTF exports, it now includes only the active scene, even when linked scenes share its name.
 - Fixed: NLA glTF exports exclude armature object animation by default.
 - Fixed: NLA glTF exports preserve the prepared armature placement.
+- Fixed: Skeletal mesh, Action and NLA exports restore the transform of armatures using linked data.

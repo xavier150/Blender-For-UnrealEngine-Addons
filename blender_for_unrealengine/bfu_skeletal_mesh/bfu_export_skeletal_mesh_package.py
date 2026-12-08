@@ -50,7 +50,6 @@ def export_as_skeletal_mesh(
     armature: bpy.types.Object,
     mesh_parts: List[bpy.types.Object]
 ) -> bool:
-
     '''
     #####################################################
             #SKELETAL MESH
@@ -73,6 +72,7 @@ def export_as_skeletal_mesh(
     # Save asset data before export like transforms, animation data, etc.
     # So can be restored after export.
     saved_simplify: SaveUserRenderSimplify = SaveUserRenderSimplify()
+    saved_transform = bbpl.utils.SaveTransformObject(armature) if is_library else None
     saved_scene_name: bfu_export.bfu_export_utils.SaveSceneName = bfu_export.bfu_export_utils.SaveSceneName()
     saved_selection_names = bfu_export.bfu_export_utils.SavedObjectNames()
     saved_selection_names.save_new_name(armature)
@@ -303,7 +303,8 @@ def export_as_skeletal_mesh(
 
         duplicate_data.reset_duplicate_name_after_export()
 
-        
+    if saved_transform:
+        saved_transform.reset_object_transform()
 
     for obj in scene.objects:
         bfu_utils.clear_all_bfu_temp_vars(obj)
