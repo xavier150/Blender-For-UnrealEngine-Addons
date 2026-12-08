@@ -123,6 +123,7 @@ def process_nla_anim_export(
         bfu_export.bfu_export_utils.bake_armature_animation(active, scene.frame_start, scene.frame_end)
 
     bfu_anim_nla_adv.bfu_anim_nla_adv_utils.apply_nla_export_transform(active)  # Apply export transform before rescale
+    nla_export_matrix = active.matrix_world.copy()
 
     # This will rescale the rig and unit scale to get a root bone egal to 1
     should_rescale_rig = bfu_export.bfu_export_utils.get_should_rescale_skeleton_for_fbx_export(active)
@@ -247,29 +248,34 @@ def process_nla_anim_export(
             bake_space_transform=False
             )
     elif (skeleton_export_procedure.value == BFU_SkeletonExportProcedure.STANDARD_GLTF.value):
-        export_result = bpy.ops.export_scene.gltf(
-            filepath=str(fullpath),
-            check_existing=False,
-            use_selection=True,
-            use_active_scene=True,
-            export_def_bones=bfu_skeletal_mesh.bfu_skeletal_mesh_props.get_object_export_deform_only(active),
-            export_materials=bfu_material.bfu_material_utils.get_gltf_export_materials(active, is_animation=True),
-            export_image_format=bfu_material.bfu_material_utils.get_gltf_export_textures(active, is_animation=True),
-            export_apply = True,
-            export_animations=True,
-            export_animation_mode='SCENE',
-            # SCENE mode uses the temporary scene name as the animation name.
-            export_nla_strips_merged_animation_name=fullpath.stem,
-            export_anim_scene_split_object=False,
-            export_frame_range=True,
-            export_negative_frame="CROP",
-            export_anim_slide_to_zero=True,
+        with bfu_export.bfu_gltf_export.filter_nla_armature_object_animation(
+            active,
+            nla_export_matrix,
+            export_object_transforms=bfu_anim_nla_adv.bfu_anim_nla_adv_props.get_object_export_nla_object_transforms(active),
+        ):
+            export_result = bpy.ops.export_scene.gltf(
+                filepath=str(fullpath),
+                check_existing=False,
+                use_selection=True,
+                use_active_scene=True,
+                export_def_bones=bfu_skeletal_mesh.bfu_skeletal_mesh_props.get_object_export_deform_only(active),
+                export_materials=bfu_material.bfu_material_utils.get_gltf_export_materials(active, is_animation=True),
+                export_image_format=bfu_material.bfu_material_utils.get_gltf_export_textures(active, is_animation=True),
+                export_apply = True,
+                export_animations=True,
+                export_animation_mode='SCENE',
+                # SCENE mode uses the temporary scene name as the animation name.
+                export_nla_strips_merged_animation_name=fullpath.stem,
+                export_anim_scene_split_object=False,
+                export_frame_range=True,
+                export_negative_frame="CROP",
+                export_anim_slide_to_zero=True,
 
-            # If export_try_sparse_sk is True the import fail in Unreal Engine 5.4 and older versions.
-            # It a bug from the Interchange pipeline when the skeletal mesh contrains several shape keys. (morph targets)
-            # That now fixed since Unreal Engine 5.5. but I keep it on False for compatibility.
-            export_try_sparse_sk=False,
-            )
+                # If export_try_sparse_sk is True the import fail in Unreal Engine 5.4 and older versions.
+                # It a bug from the Interchange pipeline when the skeletal mesh contrains several shape keys. (morph targets)
+                # That now fixed since Unreal Engine 5.5. but I keep it on False for compatibility.
+                export_try_sparse_sk=False,
+                )
     else:
         print(f"Error: The export procedure '{skeleton_export_procedure}' was not found!")
     my_timer_group.end_last_timer()

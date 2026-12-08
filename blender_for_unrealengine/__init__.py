@@ -207,6 +207,9 @@ try:
     if "bfu_cached_action_assets" in locals():
         importlib.reload(bfu_cached_action_assets)
 
+    def glTF2ExportUserExtension() -> bfu_export.bfu_gltf_export.GltfNlaExportExtension:
+        return bfu_export.bfu_gltf_export.GltfNlaExportExtension()
+
 
     classes = (
     )

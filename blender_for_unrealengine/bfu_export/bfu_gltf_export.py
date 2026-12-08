@@ -12,14 +12,105 @@
 # Better to look about an class that amange all export type in future?
 
 import traceback
-from typing import Dict, Any
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Dict, Any, Generator, List, Optional, Set, Tuple
 
 import bpy
+import mathutils
 
 from .. import bpl
 
 
 debug_show_arguments: bool = False
+
+_nla_export_data: ContextVar[Optional[Tuple[bpy.types.Object, mathutils.Matrix, bool]]] = ContextVar(
+    "bfu_nla_export_data", default=None
+)
+
+
+@contextmanager
+def filter_nla_armature_object_animation(
+    armature: bpy.types.Object,
+    export_matrix: mathutils.Matrix,
+    export_object_transforms: bool = False,
+) -> Generator[None, None, None]:
+    token = _nla_export_data.set((armature, export_matrix.copy(), export_object_transforms))
+    try:
+        yield
+    finally:
+        _nla_export_data.reset(token)
+
+
+class GltfNlaExportExtension:
+    is_critical = True
+
+    def __init__(self) -> None:
+        export_data = _nla_export_data.get()
+        self.armature = export_data[0] if export_data is not None else None
+        self.export_matrix = export_data[1] if export_data is not None else None
+        self.export_object_transforms = export_data[2] if export_data is not None else False
+        self.excluded_channels: Set[int] = set()
+
+    def gather_node_hook(
+        self,
+        node: Any,
+        blender_object: bpy.types.Object,
+        export_settings: Dict[str, Any],
+    ) -> None:
+        if self.export_matrix is None or blender_object != self.armature:
+            return
+
+        # Keep BFU's prepared transform instead of the reevaluated world placement.
+        matrix = self.export_matrix
+        if export_settings['gltf_yup']:
+            basis = mathutils.Matrix((
+                (1, 0, 0, 0),
+                (0, 0, 1, 0),
+                (0, -1, 0, 0),
+                (0, 0, 0, 1),
+            ))
+            matrix = basis @ matrix @ basis.transposed()
+        translation, rotation, scale = matrix.decompose()
+        rotation.normalize()
+        node.matrix = None
+        node.translation = [translation.x, translation.y, translation.z]
+        node.rotation = [rotation.x, rotation.y, rotation.z, rotation.w]
+        node.scale = [scale.x, scale.y, scale.z]
+
+    def gather_animation_channel_hook(
+        self,
+        animation_channel: Any,
+        channel: str,
+        blender_object: bpy.types.Object,
+        bone: Optional[str],
+        *args: Any,
+    ) -> None:
+        if (
+            self.armature is not None
+            and not self.export_object_transforms
+            and blender_object == self.armature
+            and bone is None
+            and animation_channel.target.path in {'translation', 'rotation', 'scale'}
+        ):
+            self.excluded_channels.add(id(animation_channel))
+
+    def gather_gltf_hook(
+        self,
+        active_scene_idx: Optional[int],
+        scenes: List[Any],
+        animations: List[Any],
+        export_settings: Dict[str, Any],
+    ) -> None:
+        if not self.excluded_channels:
+            return
+        for animation in animations:
+            animation.channels[:] = [
+                channel for channel in animation.channels
+                if id(channel) not in self.excluded_channels
+            ]
+        animations[:] = [animation for animation in animations if animation.channels]
+
 
 def export_scene_gltf(
         filepath: str = '', 

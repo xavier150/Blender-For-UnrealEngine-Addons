@@ -14,6 +14,7 @@ from .. import bbpl
 from .. import bfu_alembic_animation
 from .. import bfu_anim_nla
 from .. import bfu_export_control
+from .. import bfu_skeletal_mesh
 from .. import bfu_ui
 
 
@@ -38,3 +39,5 @@ def draw_ui_object(layout: bpy.types.UILayout, context: bpy.types.Context, obj: 
                 transformProp2.enabled = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj)
                 transformProp2.prop(obj, "bfu_move_nla_to_center_for_export")
                 transformProp2.prop(obj, "bfu_rotate_nla_to_zero_for_export")
+                if bfu_skeletal_mesh.bfu_export_procedure.get_object_export_procedure(obj).is_gltf():
+                    transformProp2.prop(obj, "bfu_export_nla_object_transforms")

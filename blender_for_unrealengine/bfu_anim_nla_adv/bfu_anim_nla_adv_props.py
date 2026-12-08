@@ -19,6 +19,7 @@ def get_preset_values() -> List[str]:
     preset_values = [
         'obj.bfu_move_nla_to_center_for_export',
         'obj.bfu_rotate_nla_to_zero_for_export',
+        'obj.bfu_export_nla_object_transforms',
     ]
     return preset_values
 
@@ -27,6 +28,9 @@ def get_object_move_nla_to_center_for_export(obj: bpy.types.Object) -> bool:
 
 def get_object_rotate_nla_to_zero_for_export(obj: bpy.types.Object) -> bool:
     return obj.bfu_rotate_nla_to_zero_for_export # type: ignore
+
+def get_object_export_nla_object_transforms(obj: bpy.types.Object) -> bool:
+    return obj.bfu_export_nla_object_transforms # type: ignore
 
 # -------------------------------------------------------------------
 #   Register & Unregister
@@ -45,12 +49,8 @@ def register():
     bpy.types.Object.bfu_move_nla_to_center_for_export = bpy.props.BoolProperty(  # type: ignore
         name="Move NLA to center",
         description=(
-            "(Non linear animation only) If true use object origin else use scene origin." +
-            " | If true the mesh will be moved to the center" +
-            " of the scene for export." +
-            " (This is used so that the origin of the fbx file" +
-            " is the same as the mesh in blender)" +
-            " Note: Unreal Engine ignore the position of the skeleton at the import."
+            "Move the armature to the scene origin for NLA exports. "
+            "Additional export offsets still apply"
             ),
         override={'LIBRARY_OVERRIDABLE'},
         default=True
@@ -59,8 +59,19 @@ def register():
     bpy.types.Object.bfu_rotate_nla_to_zero_for_export = bpy.props.BoolProperty(  # type: ignore
         name="Rotate NLA to zero",
         description=(
-            "(Non linear animation only) If true use object rotation else use scene rotation." +
-            " | If true the mesh will use zero rotation for export."
+            "Reset the armature rotation for NLA exports. "
+            "Additional export rotation still applies"
+            ),
+        override={'LIBRARY_OVERRIDABLE'},
+        default=False
+        )
+
+    bpy.types.Object.bfu_export_nla_object_transforms = bpy.props.BoolProperty(  # type: ignore
+        name="Export object transforms (glTF)",
+        description=(
+            "Export the armature object's animated location, rotation and scale for NLA glTF exports. "
+            "Bone animation is always exported. "
+            "Animated object transforms override the static placement during playback"
             ),
         override={'LIBRARY_OVERRIDABLE'},
         default=False
@@ -70,6 +81,7 @@ def unregister():
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
 
+    del bpy.types.Object.bfu_export_nla_object_transforms  # type: ignore
     del bpy.types.Object.bfu_rotate_nla_to_zero_for_export  # type: ignore
     del bpy.types.Object.bfu_move_nla_to_center_for_export  # type: ignore
 

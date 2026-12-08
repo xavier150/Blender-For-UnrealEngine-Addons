@@ -7,6 +7,7 @@ Release Logs: https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/
 - New: You can now add categories for modular skeletal mesh items in the Blender UI using the new "Category" property.
 - New: Added a per-object NLA export prefix and a choice for custom naming.
     (Custom, File Name, Scene Name)
+- New: Added an option to export NLA glTF object transforms, disabled by default.
 - New: Add API commands for external calls.
     - `bpy.ops.object.checkpotentialissues(show_popup=False)` to check issues without opening the popup.
     - `bpy.ops.object.print_import_asset_data_path()` to print the absolute asset import data path.
@@ -32,3 +33,5 @@ Release Logs: https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/
 - Fixed: Some old properties are not correctly migrated.
 - Fixed: With glTF exports, the animation mode is now correctly set to 'SCENE' instead of 'ACTIVE_ACTIONS'.
 - Fixed: With glTF exports, it now includes only the active scene, even when linked scenes share its name.
+- Fixed: NLA glTF exports exclude armature object animation by default.
+- Fixed: NLA glTF exports preserve the prepared armature placement.
