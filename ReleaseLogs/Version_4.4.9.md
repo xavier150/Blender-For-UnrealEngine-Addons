@@ -30,4 +30,5 @@ Release Logs: https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/
 - Fixed: GLTF animation import fails in Unreal Engine 5.8 when setting frame alignment.
     (Use frame_alignment with InterchangeFrameAlignment.SNAP_TO_CLOSEST in UE 5.8 and newer, and snap_to_closest_frame_boundary in older versions.)
 - Fixed: Some old properties are not correctly migrated.
-- Fixed: With glTF export, the animation mode is now correctly set to 'SCENE' instead of 'ACTIVE_ACTIONS'.
+- Fixed: With glTF exports, the animation mode is now correctly set to 'SCENE' instead of 'ACTIVE_ACTIONS'.
+- Fixed: With glTF exports, it now includes only the active scene, even when linked scenes share its name.

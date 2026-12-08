@@ -38,6 +38,28 @@ previous_enabled_armature_constraints_key = "BFU_PreviousEnabledArmatureConstrai
 armature_modifier_prefix = "BFU_Const_"
 
 
+class SaveSceneName:
+    def __init__(self) -> None:
+        scene = bpy.context.scene
+        if scene is None:
+            raise ValueError("No active scene found!")
+        self.scene: bpy.types.Scene = scene
+        self.scene_name: str = scene.name
+
+    def set_export_name(self, name: str = "BFU_Export") -> None:
+        # glTF filters the active scene by name, including same-named linked scenes.
+        other_scene_names = {other.name for other in bpy.data.scenes if other != self.scene}
+        export_scene_name = name
+        suffix = 1
+        while export_scene_name in other_scene_names:
+            export_scene_name = f"{name}_{suffix}"
+            suffix += 1
+        self.scene.name = export_scene_name
+
+    def reset_scene(self) -> None:
+        self.scene.name = self.scene_name
+
+
 def bake_armature_animation(armature: bpy.types.Object, frame_start: int, frame_end: int):
     # Change to pose mode
     saved_select = bbpl.save_data.select_save.UserSelectSave()

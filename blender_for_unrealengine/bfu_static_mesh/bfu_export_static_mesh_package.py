@@ -68,6 +68,7 @@ def export_as_static_mesh(
     # Save asset data before export like transforms, animation data, etc.
     # So can be restored after export.
     saved_simplify: SaveUserRenderSimplify = SaveUserRenderSimplify()
+    saved_scene_name: bfu_export.bfu_export_utils.SaveSceneName = bfu_export.bfu_export_utils.SaveSceneName()
     saved_selection_names = bfu_export.bfu_export_utils.SavedObjectNames()
     saved_selection_names.save_new_names(objs)
 
@@ -112,11 +113,14 @@ def export_as_static_mesh(
     # Prepare scene for export (frame range, simplefying, etc.)
     saved_simplify.unsimplify_scene()
 
+    static_export_procedure: BFU_StaticExportProcedure = bfu_export_procedure.get_object_export_procedure(active)
+    if static_export_procedure.value == BFU_StaticExportProcedure.STANDARD_GLTF.value:
+        saved_scene_name.set_export_name()
+
     my_timer_group.end_last_timer()
 
     # Process export
     my_timer_group.start_timer(f"Process export")
-    static_export_procedure: BFU_StaticExportProcedure = bfu_export_procedure.get_object_export_procedure(active)
     export_result = None
     if (static_export_procedure.value == BFU_StaticExportProcedure.CUSTOM_FBX_EXPORT.value):
         export_result = bfu_export.bfu_fbx_export.export_scene_fbx_with_custom_fbx_io(
@@ -179,6 +183,7 @@ def export_as_static_mesh(
             filepath=str(fullpath),
             check_existing=False,
             use_selection=True,
+            use_active_scene=True,
             export_materials=bfu_material.bfu_material_utils.get_gltf_export_materials(active),
             export_image_format=bfu_material.bfu_material_utils.get_gltf_export_textures(active),
             export_apply = True,
@@ -191,6 +196,7 @@ def export_as_static_mesh(
     # Restore asset data after export like transforms, animation data, etc.
     my_timer_group.start_timer(f"Clean after export")
     saved_selection_names.restore_names()
+    saved_scene_name.reset_scene()
     saved_simplify.reset_scene()
 
 

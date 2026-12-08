@@ -32,12 +32,17 @@ def export_scene_gltf(
         use_mesh_edges: bool = False, 
         bake_anim: bool = True,
     ):
+    from . import bfu_export_utils
+
+    saved_scene_name: bfu_export_utils.SaveSceneName = bfu_export_utils.SaveSceneName()
+
     # Base parameters for all versions
     params: Dict[str, Any] = {
         'filepath': filepath,
         'check_existing': check_existing,
         'filter_glob': filter_glob,
         'use_selection': use_selection,
+        'use_active_scene': True,
         'use_visible': use_visible,
         'use_active_collection': use_active_collection,
         'use_mesh_edges': use_mesh_edges,
@@ -45,12 +50,17 @@ def export_scene_gltf(
         'export_bake_animation': bake_anim,
     }
 
+    export_result = None
     try:
+        saved_scene_name.set_export_name()
         # Call the FBX export operator with the appropriate parameters
         if debug_show_arguments:
             print("(Blender) EXPORT PARMS:", params)
-        return bpy.ops.export_scene.gltf(**params)
+        export_result = bpy.ops.export_scene.gltf(**params)
     except Exception as e:  # type: ignore
         # Capture and print the detailed error information
         error_message = traceback.format_exc()
         print(bpl.color_set.red(error_message))
+
+    saved_scene_name.reset_scene()
+    return export_result

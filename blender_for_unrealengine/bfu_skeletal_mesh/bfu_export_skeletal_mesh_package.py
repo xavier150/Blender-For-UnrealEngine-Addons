@@ -73,6 +73,7 @@ def export_as_skeletal_mesh(
     # Save asset data before export like transforms, animation data, etc.
     # So can be restored after export.
     saved_simplify: SaveUserRenderSimplify = SaveUserRenderSimplify()
+    saved_scene_name: bfu_export.bfu_export_utils.SaveSceneName = bfu_export.bfu_export_utils.SaveSceneName()
     saved_selection_names = bfu_export.bfu_export_utils.SavedObjectNames()
     saved_selection_names.save_new_name(armature)
     saved_selection_names.save_new_names(mesh_parts)
@@ -155,11 +156,14 @@ def export_as_skeletal_mesh(
     # Prepare scene for export (frame range, simplefying, etc.)
     saved_simplify.unsimplify_scene()
 
+    skeleton_export_procedure = bfu_skeletal_mesh.bfu_export_procedure.get_object_export_procedure(active)
+    if skeleton_export_procedure.value == BFU_SkeletonExportProcedure.STANDARD_GLTF.value:
+        saved_scene_name.set_export_name()
+
     my_timer_group.end_last_timer()
 
     # Process export
     my_timer_group.start_timer(f"Process export")
-    skeleton_export_procedure = bfu_skeletal_mesh.bfu_export_procedure.get_object_export_procedure(active)
     export_result = None
     if (skeleton_export_procedure.value == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value):
         export_result = bfu_export.bfu_fbx_export.export_scene_fbx_with_custom_fbx_io(
@@ -242,6 +246,7 @@ def export_as_skeletal_mesh(
             filepath=str(fullpath),
             check_existing=False,
             use_selection=True,
+            use_active_scene=True,
             export_def_bones=bfu_skeletal_mesh.bfu_skeletal_mesh_props.get_object_export_deform_only(active),
             export_materials=bfu_material.bfu_material_utils.get_gltf_export_materials(active),  # type: ignore
             export_image_format=bfu_material.bfu_material_utils.get_gltf_export_textures(active),  # type: ignore
@@ -263,6 +268,7 @@ def export_as_skeletal_mesh(
     if scene.unit_settings:
         scene.unit_settings.scale_length = saved_unit_scale
     saved_selection_names.restore_names()
+    saved_scene_name.reset_scene()
     saved_simplify.reset_scene()
 
     # This will rescale the rig and unit scale to get a root bone egal to 1
