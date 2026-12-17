@@ -7,6 +7,7 @@ The standard FBX and glTF formats replace the custom FBX format. Export procedur
 
 ### Version 5.0.0
 - New: Added preferred export procedures in the add-on preferences and an Auto option for each asset type.
+- New: Added read-only API properties to get the resolved export procedure.
 - Changed: Export procedures now use in priority glTF than FBX.
 - Removed: Custom FBX format
     (Now replaced by Blender's standard FBX exporter)

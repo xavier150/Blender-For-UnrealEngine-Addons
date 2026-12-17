@@ -18,6 +18,7 @@ from .. import bfu_static_mesh
 from .. import bfu_ui
 from .. import bfu_utils
 from . import bfu_alembic_animation_utils
+from . import bfu_export_procedure
 
 
 def draw_general_ui_object(layout: bpy.types.UILayout, obj: bpy.types.Object):
@@ -44,7 +45,7 @@ def draw_ui_object(layout: bpy.types.UILayout, context: bpy.types.Context, obj: 
                     AlembicProp = panel.column()
 
                     export_procedure_prop = AlembicProp.column()
-                    export_procedure_prop.prop(obj, 'bfu_alembic_export_procedure')
+                    bfu_export_procedure.draw_object_export_procedure(export_procedure_prop, obj)
 
                     AlembicProp.label(text="(Alembic animation are exported with scene position.)")
                     AlembicProp.label(text="(Use import script for use the origin position.)")

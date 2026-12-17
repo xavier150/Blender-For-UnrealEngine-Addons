@@ -18,6 +18,7 @@ from .. import bbpl
 from .. import bfu_export_control
 from .. import bfu_ui
 from . import bfu_camera_props
+from . import bfu_export_procedure
 from .bfu_camera_props import BFU_CameraTypeEnum
 
 def draw_ui_object_camera(layout: bpy.types.UILayout, context: bpy.types.Context, obj: bpy.types.Object):
@@ -36,7 +37,7 @@ def draw_ui_object_camera(layout: bpy.types.UILayout, context: bpy.types.Context
                 camera_ui_pop = camera_ui.column()
 
                 export_procedure_prop = camera_ui_pop.column()
-                export_procedure_prop.prop(obj, 'bfu_camera_export_procedure')
+                bfu_export_procedure.draw_object_export_procedure(export_procedure_prop, obj)
 
                 camera_ui_pop.prop(obj, 'bfu_desired_camera_type')
                 if bfu_camera_props.get_object_desired_camera_type(obj) == BFU_CameraTypeEnum.CUSTOM:

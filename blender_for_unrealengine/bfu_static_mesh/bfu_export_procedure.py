@@ -61,6 +61,9 @@ def get_object_export_procedure(obj: bpy.types.Object) -> BFU_StaticExportProced
 
     raise ValueError(f"Object {obj.name} has unknown static export procedure {value!r}")
 
+def get_resolved_static_export_procedure(obj: bpy.types.Object) -> str:
+    return get_object_export_procedure(obj).value
+
 def get_obj_export_file_type(obj: bpy.types.Object) -> BFU_FileTypeEnum:
     return get_export_file_type(get_object_export_procedure(obj))
 
@@ -93,8 +96,8 @@ def get_can_edit_scale(procedure: BFU_StaticExportProcedure)-> bool: # Object.bf
     return True
 
 def draw_object_export_procedure(layout: bpy.types.UILayout, obj: bpy.types.Object) -> bpy.types.UILayout:
-    layout.prop(obj, 'bfu_static_export_procedure')  # type: ignore
-    return layout
+    from ..bfu_ui.bfu_ui_utils import draw_export_procedure
+    return draw_export_procedure(layout, obj, "bfu_static_export_procedure", lambda: get_object_export_procedure(obj).value)
 
 def get_preset_values() -> List[str]:
     preset_values = [
@@ -119,9 +122,16 @@ def register():
         items=get_blender_enum_property_list(),
         default=get_blender_default(),
         )
+    bpy.types.Object.bfu_resolved_static_export_procedure = bpy.props.StringProperty(  # type: ignore
+        name="Resolved Static Export Procedure",
+        description="Read-only export procedure after applying the Auto preference",
+        get=get_resolved_static_export_procedure,
+        options={'SKIP_SAVE'},
+        )
 
 def unregister():
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)  # type: ignore
 
+    del bpy.types.Object.bfu_resolved_static_export_procedure  # type: ignore
     del bpy.types.Object.bfu_static_export_procedure # type: ignore

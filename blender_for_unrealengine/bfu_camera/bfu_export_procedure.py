@@ -80,13 +80,16 @@ def get_object_export_procedure(obj: bpy.types.Object) -> BFU_CameraExportProced
 
     raise ValueError(f"Object {obj.name} has unknown camera export procedure {value!r}")
 
+def get_resolved_camera_export_procedure(obj: bpy.types.Object) -> str:
+    return get_object_export_procedure(obj).value
+
 def get_camera_procedure_preset(procedure: BFU_CameraExportProcedure) -> Dict[str, Union[str, bool]]:
     preset: Dict[str, Union[str, bool]] = {}
     return preset
 
 def draw_object_export_procedure(layout: bpy.types.UILayout, obj: bpy.types.Object) -> bpy.types.UILayout:
-    layout.prop(obj, 'bfu_camera_export_procedure')  # type: ignore
-    return layout
+    from ..bfu_ui.bfu_ui_utils import draw_export_procedure
+    return draw_export_procedure(layout, obj, "bfu_camera_export_procedure", lambda: get_object_export_procedure(obj).value)
 
 def get_preset_values() -> List[str]:
     preset_values = [
@@ -110,9 +113,16 @@ def register():
         items=get_camera_export_procedure_enum_property_list(),
         default=get_default_camera_export_procedure()
         )
+    bpy.types.Object.bfu_resolved_camera_export_procedure = bpy.props.StringProperty(  # type: ignore
+        name="Resolved Camera Export Procedure",
+        description="Read-only export procedure after applying the Auto preference",
+        get=get_resolved_camera_export_procedure,
+        options={'SKIP_SAVE'},
+        )
 
 def unregister():
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)  # type: ignore
 
+    del bpy.types.Object.bfu_resolved_camera_export_procedure  # type: ignore
     del bpy.types.Object.bfu_camera_export_procedure  # type: ignore
