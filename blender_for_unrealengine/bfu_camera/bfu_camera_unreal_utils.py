@@ -9,9 +9,11 @@
 
 import bpy
 
+from . import bfu_camera_props
+
 def get_camera_unreal_actor(camera: bpy.types.Object) -> str:
     # Engin ref:
-    camera_type = camera.bfu_desired_camera_type  # type: ignore
+    camera_type = bfu_camera_props.get_object_desired_camera_type(camera).value
     if camera_type == "REGULAR":
         return "/Script/Engine.CameraActor"
     elif camera_type == "CINEMATIC":
@@ -20,11 +22,11 @@ def get_camera_unreal_actor(camera: bpy.types.Object) -> str:
         return "/Script/ArchVisTools.ArchVisCineCameraActor"
     else:
         # Custom camera actor
-        return camera.bfu_custom_camera_actor  # type: ignore
+        return bfu_camera_props.get_object_custom_camera_actor(camera)
 
 def get_camera_unreal_actor_default(camera: bpy.types.Object) -> str:
     # Engin ref:
-    camera_type = camera.bfu_desired_camera_type  # type: ignore
+    camera_type = bfu_camera_props.get_object_desired_camera_type(camera).value
     if camera_type == "REGULAR":
         return "/Script/Engine.Default__CameraActor"
     elif camera_type == "CINEMATIC":
@@ -33,11 +35,11 @@ def get_camera_unreal_actor_default(camera: bpy.types.Object) -> str:
         return "/Script/ArchVisTools.Default__ArchVisCineCameraActor"
     else:
         # Custom camera actor default
-        return camera.bfu_custom_camera_default_actor  # type: ignore
+        return bfu_camera_props.get_object_custom_camera_default_actor(camera)
 
 def get_camera_unreal_component(camera: bpy.types.Object) -> str:
     # Engin ref:
-    camera_type = camera.bfu_desired_camera_type  # type: ignore
+    camera_type = bfu_camera_props.get_object_desired_camera_type(camera).value
     if camera_type == "REGULAR":
         return "/Script/Engine.CameraComponent"
     elif camera_type == "CINEMATIC":
@@ -46,7 +48,7 @@ def get_camera_unreal_component(camera: bpy.types.Object) -> str:
         return "/Script/ArchVisTools.ArchVisCineCameraComponent"
     else:
         # Custom camera component
-        return camera.bfu_custom_camera_component  # type: ignore
+        return bfu_camera_props.get_object_custom_camera_component(camera)
 
 def get_camera_unreal_projection(camera: bpy.types.Object) -> str:
     # Engin ref:

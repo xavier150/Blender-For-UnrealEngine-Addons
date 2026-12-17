@@ -22,6 +22,7 @@ from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 from . import bfu_export_nla_package
 from . import bfu_export_procedure
 from . import bfu_skeletal_nla_utils
+from . import bfu_skeletal_mesh_props
 
 
 
@@ -37,9 +38,10 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
 # ###################################################################
 
     def support_asset_type(self, data: Any, details: Any = None) -> bool:
+        from ..bfu_lod import bfu_lod_props
         if not isinstance(data, bpy.types.Object):
             return False
-        if data.bfu_export_as_lod_mesh:  # type: ignore[attr-defined]
+        if bfu_lod_props.get_object_export_as_lod_mesh(data):
             return False
         if details is not None:
             return False
@@ -63,15 +65,18 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
 ####################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
         prefix = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_export_prefix(data)
-        if bpy.context:
-            return bpy.context.scene.bfu_anim_prefix_export_name + prefix  # type: ignore[attr-defined]
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_anim_prefix_export_name(scene) + prefix
         return prefix
         
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_skeletal_animation_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_skeletal_animation_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:
@@ -86,12 +91,13 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
         )
 
     def get_asset_folder_path(self, data: bpy.types.Object, details: Any = None) -> Path:
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
         # Add skeletal sub folder path
-        if bpy.context:
-            scene = bpy.context.scene
-            if data.bfu_create_sub_folder_with_skeletal_mesh_name:  # type: ignore[attr-defined]
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            if bfu_skeletal_mesh_props.get_object_create_sub_folder_with_skeletal_mesh_name(data):
                 sub_folder = bfu_basics.valid_file_name(data.name)
-                return Path(sub_folder) / scene.bfu_anim_subfolder_name  # type: ignore[attr-defined]
+                return Path(sub_folder) / bfu_export_nomenclature_props.get_anim_subfolder_name(scene)
         return Path()
    
 # ###################################################################
@@ -107,6 +113,7 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
 # ####################################################################
 
     def get_asset_export_data(self, data: bpy.types.Object, details: bpy.types.Action, search_mode: AssetDataSearchMode) -> List[AssetToExport]:
+        from ..bfu_anim_base import bfu_anim_base_props
                 
         asset_list: List[AssetToExport] = []
 
@@ -125,7 +132,7 @@ class BFU_SkeletalNonLinearAnimation(BFU_ObjectAssetClass):
             self.set_package_file(pak, data, details)
 
             if search_mode.search_package_content():
-                if data.bfu_export_animation_without_mesh: # type: ignore[attr-defined]
+                if bfu_anim_base_props.get_object_export_animation_without_mesh(data):
                     pak.add_object(data)
                 else:
                     pak.add_objects(bfu_base_object.bfu_base_obj_utils.get_exportable_objects(data))

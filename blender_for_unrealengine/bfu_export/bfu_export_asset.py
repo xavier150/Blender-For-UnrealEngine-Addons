@@ -52,9 +52,12 @@ def prepare_scene_for_export():
                 layer_collection.hide_viewport = False
 
 def process_export(op: bpy.types.Operator, final_asset_list_to_export: List[AssetToExport]) -> List[bfu_export_logs.bfu_asset_export_logs_types.ExportedAssetLog]:
+    from ..bfu_export_nomenclature import bfu_export_nomenclature_props
     prepare_all_export_time_log = bfu_export_logs.bfu_process_time_logs_utils.start_time_log("Prepare all export")
 
     scene = bpy.context.scene
+    if scene is None:
+        raise RuntimeError("An active scene is required for export")
     addon_prefs = bfu_addon_prefs.get_addon_preferences()
 
     # Save scene data before export
@@ -67,14 +70,14 @@ def process_export(op: bpy.types.Operator, final_asset_list_to_export: List[Asse
     prepare_scene_for_export()
 
     if addon_prefs.revert_export_path:
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_static_mesh_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_skeletal_mesh_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_skeletal_animation_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_alembic_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_groom_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_camera_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_spline_file_path)).resolve())  # type: ignore
-        bfu_basics.RemoveFolderTree(Path(bpy.path.abspath(scene.bfu_export_other_file_path)).resolve())  # type: ignore
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_static_mesh_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_skeletal_mesh_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_skeletal_animation_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_alembic_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_groom_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_camera_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_spline_file_path(scene))).resolve()))
+        bfu_basics.RemoveFolderTree(str(Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_other_file_path(scene))).resolve()))
 
 
     prepare_all_export_time_log.end_time_log()

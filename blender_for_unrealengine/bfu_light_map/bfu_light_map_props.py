@@ -72,6 +72,9 @@ def get_object_static_mesh_custom_light_map_res(obj: bpy.types.Object) -> int:
 def get_object_computed_static_mesh_light_map_res(obj: bpy.types.Object) -> float:
     return obj.bfu_computed_static_mesh_light_map_res  # type: ignore
 
+def set_object_computed_static_mesh_light_map_res(obj: bpy.types.Object, value: float) -> None:
+    obj.bfu_computed_static_mesh_light_map_res = value  # type: ignore
+
 def get_object_static_mesh_light_map_surface_scale(obj: bpy.types.Object) -> float:
     return obj.bfu_static_mesh_light_map_surface_scale  # type: ignore
 

@@ -7,11 +7,12 @@
 #  https://github.com/xavier150/Blender-For-UnrealEngine-Addons
 # ----------------------------------------------
 
-from typing import List, TYPE_CHECKING, Tuple
+from typing import List, Tuple
 
 import bpy
 
 from . import bfu_camera_data
+from . import bfu_camera_props
 from . import bfu_camera_unreal_utils
 from . import bfu_camera_write_text
 
@@ -25,10 +26,7 @@ def add_camera_to_command(camera: bpy.types.Object, pre_bake_camera: bfu_camera_
     if not isinstance(camera.data, bpy.types.Camera):
         return None
     
-    if TYPE_CHECKING:
-        camera_type: str = "ARCHVIS"
-    else:
-        camera_type = camera.bfu_desired_camera_type
+    camera_type = bfu_camera_props.get_object_desired_camera_type(camera).value
 
     t = ""
     # Get Camera Data

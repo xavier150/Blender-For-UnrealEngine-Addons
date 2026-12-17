@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 
-from typing import Optional, TYPE_CHECKING
+from typing import Optional
 
 import bpy
 
@@ -19,6 +19,7 @@ from .. import bfu_export_control
 from .. import bfu_ui
 from ..bbpl.blender_layout import layout_doc_button
 from . import bfu_spline_data
+from . import bfu_spline_props
 from . import bfu_spline_utils
 from .bfu_spline_data import BFU_SimpleSpline
 
@@ -113,12 +114,8 @@ def draw_ui_object_spline(layout: bpy.types.UILayout, context: bpy.types.Context
                     spline_ui_as_static_mesh.prop(obj, 'bfu_export_spline_as_static_mesh')
                     spline_ui_as_static_mesh.enabled = bfu_export_control.bfu_export_control_utils.is_export_self(obj)
 
-                    if TYPE_CHECKING:
-                        desired_spline_type: str
-                        export_spline_as_static_mesh: bool = False
-                    else:
-                        desired_spline_type: str = obj.bfu_desired_spline_type
-                        export_spline_as_static_mesh: bool = obj.bfu_export_spline_as_static_mesh
+                    desired_spline_type = bfu_spline_props.get_object_desired_spline_type(obj)
+                    export_spline_as_static_mesh = bfu_spline_props.get_object_export_spline_as_static_mesh(obj)
                     
                     # Show spline type
                     spline_ui_spline_type = spline_ui_pop.column()

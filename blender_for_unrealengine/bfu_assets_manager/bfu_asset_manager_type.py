@@ -440,11 +440,12 @@ class BFU_BaseAssetClass(ABC):
         additional_data.set_file(dirpath, file_name)
 
     def set_additional_data_in_asset(self, asset_to_export: AssetToExport, data: Any, details: Any, search_mode: AssetDataSearchMode) -> None:
+        from ..bfu_export_filter import bfu_export_filter_props
         if search_mode.search_packages():
             scene = bpy.context.scene
             if scene:
                 addon_prefs = bfu_addon_prefs.get_addon_preferences()
-                if (scene.bfu_use_text_additional_data and addon_prefs.use_generated_scripts):  # type: ignore[attr-defined]
+                if bfu_export_filter_props.scene_use_text_additional_data(scene) and addon_prefs.use_generated_scripts:
 
                     # Set additional data for the asset to export.
                     additional_data_data = self.get_asset_additional_data(data, details, search_mode)

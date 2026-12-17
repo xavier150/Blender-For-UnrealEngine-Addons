@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Optional, Tuple
 
 import bpy
 from bpy.app.handlers import persistent
@@ -58,27 +58,49 @@ class BFU_OT_UnrealPotentialError(bpy.types.PropertyGroup):
 class BFU_PotentialErrorsByScene(bpy.types.PropertyGroup):
     errors: bpy.props.CollectionProperty(type=BFU_OT_UnrealPotentialError, options={'SKIP_SAVE'})  # type: ignore
 
+    if TYPE_CHECKING:
+        errors: bpy.types.bpy_prop_collection[BFU_OT_UnrealPotentialError]
 
-def _scene_results():
+
+def _scene_results() -> Tuple["bpy.types.bpy_prop_collection[BFU_PotentialErrorsByScene]", str]:
     context = bpy.context
-    results = context.window_manager.bfu_export_potential_errors
-    scene_key = str(context.scene.session_uid)
-    return results, scene_key
+    manager = context.window_manager
+    scene = context.scene
+    if manager is None or scene is None:
+        raise RuntimeError("An active scene and window manager are required for potential errors")
+    scene_key = str(scene.session_uid)
+    return manager.bfu_export_potential_errors, scene_key  # type: ignore[attr-defined]
 
 
-def get_scene_potential_errors():
+def get_scene_potential_errors() -> Optional["bpy.types.bpy_prop_collection[BFU_OT_UnrealPotentialError]"]:
     results, scene_key = _scene_results()
-    scene_results = results.get(scene_key)
+    index = results.find(scene_key)
+    scene_results = results[index] if index != -1 else None
     return scene_results.errors if scene_results is not None else None
 
 
 def add_scene_potential_error() -> BFU_OT_UnrealPotentialError:
     results, scene_key = _scene_results()
-    scene_results = results.get(scene_key)
-    if scene_results is None:
-        scene_results = results.add()
+    index = results.find(scene_key)
+    if index == -1:
+        scene_results: BFU_PotentialErrorsByScene = bpy.context.window_manager.bfu_export_potential_errors.add()  # type: ignore
         scene_results.name = scene_key
-    return scene_results.errors.add()
+    else:
+        scene_results = results[index]
+    return scene_results.errors.add()  # type: ignore[attr-defined]
+
+
+def remove_scene_potential_error(index: int) -> None:
+    errors = get_scene_potential_errors()
+    if errors is None:
+        raise IndexError(index)
+    errors.remove(index)  # type: ignore[attr-defined]
+
+
+def clear_scene_potential_errors() -> None:
+    errors = get_scene_potential_errors()
+    if errors is not None:
+        errors.clear()  # type: ignore[attr-defined]
 
 
 @persistent

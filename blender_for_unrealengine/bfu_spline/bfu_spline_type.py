@@ -35,7 +35,7 @@ class BFU_Spline(BFU_ObjectAssetClass):
             return False
         if details is not None:
             return False
-        if data.bfu_export_spline_as_static_mesh:  # type: ignore
+        if bfu_spline.bfu_spline_props.get_object_export_spline_as_static_mesh(data):
             return False
         if data.type == "CURVE":  # type: ignore
             return True
@@ -56,14 +56,17 @@ class BFU_Spline(BFU_ObjectAssetClass):
 ####################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            return bpy.context.scene.bfu_spline_prefix_export_name  # type: ignore
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_spline_prefix_export_name(scene)
         return ""
 
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_spline_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_spline_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:

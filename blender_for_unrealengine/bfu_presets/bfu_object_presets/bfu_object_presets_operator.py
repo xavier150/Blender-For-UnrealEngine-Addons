@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 from pathlib import Path
-from typing import List, Set, Any
+from typing import List, Set, Any, TYPE_CHECKING
 
 import bpy
 from bl_operators.presets import AddPresetBase
@@ -38,6 +38,7 @@ from ... import bfu_spline
 from ... import bfu_static_mesh
 from ... import bfu_uv_map
 from ... import bfu_vertex_color
+from . import bfu_object_presets_props
 
 
 def get_object_global_preset_propertys() -> List[str]:
@@ -126,8 +127,15 @@ class BFU_OT_StoreGlobalPropertiesPreset(bpy.types.Operator):
     bl_description = 'Store the selected preset filepath for later application'
     filepath: bpy.props.StringProperty()  # type: ignore[valid-type]
 
+    if TYPE_CHECKING:
+        filepath: str
+
     def execute(self, context: bpy.types.Context) -> Set[Any]:
-        context.window_manager.bfu_selected_global_preset_path = self.filepath  # type: ignore[attr-defined]
+        wm = context.window_manager
+        if wm is None:
+            self.report({'ERROR'}, "No window manager is available.")
+            return {'CANCELLED'}
+        bfu_object_presets_props.set_selected_global_preset_path(wm, self.filepath)
         return {'FINISHED'}
     
 
@@ -143,7 +151,10 @@ class BFU_OT_ApplyGlobalPropertiesPresetToSelected(bpy.types.Operator):  # type:
 
     def execute(self, context: bpy.types.Context) -> Set[Any]:
         wm = context.window_manager
-        filepath = wm.bfu_selected_global_preset_path  # type: ignore[attr-defined]
+        if wm is None:
+            self.report({'ERROR'}, "No window manager is available.")
+            return {'CANCELLED'}
+        filepath = bfu_object_presets_props.get_selected_global_preset_path(wm)
         if not filepath:
             self.report({'ERROR'}, 'No preset selected. Choose one from the dropdown first.')
             return {'CANCELLED'}

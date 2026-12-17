@@ -26,11 +26,13 @@ def support_action_export(scene: bpy.types.Scene) -> bool:
     return bfu_export_filter.bfu_export_filter_props.scene_use_animation_export(scene)
 
 def object_support_action_export(obj: bpy.types.Object) -> bool:
-    if obj.bfu_export_as_lod_mesh:  # type: ignore[attr-defined]
+    from ..bfu_lod import bfu_lod_props
+    from ..bfu_skeletal_mesh import bfu_skeletal_mesh_props
+    if bfu_lod_props.get_object_export_as_lod_mesh(obj):
         return False
     if bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj):
         return False
-    if obj.bfu_export_skeletal_mesh_as_static_mesh:  # type: ignore[attr-defined]
+    if bfu_skeletal_mesh_props.get_object_export_skeletal_mesh_as_static_mesh(obj):
         return False
     return True
 

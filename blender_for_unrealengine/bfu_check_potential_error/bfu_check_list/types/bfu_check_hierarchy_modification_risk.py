@@ -42,6 +42,7 @@ class BFU_Checker_UnitScale(bfu_checker):
         return text
 
     def run_asset_check(self, asset: AssetToExport):
+        from ....bfu_skeletal_mesh import bfu_skeletal_mesh_props
         scene = bpy.context.scene
         if scene is None:
             return
@@ -52,7 +53,7 @@ class BFU_Checker_UnitScale(bfu_checker):
             file_type = asset.original_asset_class.get_package_file_type(main_object)
 
             if file_type in [BFU_FileTypeEnum.GLTF]:
-                if main_object.bfu_export_deform_only == True:
+                if bfu_skeletal_mesh_props.get_object_export_deform_only(main_object) == True:
             
                 # Check if the unit scale is equal to 1.0 for GLTF export.
                     found_bones = self.get_non_deform_bones_with_deform_children(main_object)

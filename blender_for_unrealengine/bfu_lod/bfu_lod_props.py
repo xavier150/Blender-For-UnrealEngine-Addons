@@ -55,6 +55,18 @@ def get_object_lod_target4(obj: bpy.types.Object) -> Optional[bpy.types.Object]:
 def get_object_lod_target5(obj: bpy.types.Object) -> Optional[bpy.types.Object]:
     return obj.bfu_lod_target5 # type: ignore
 
+def get_object_lod_target(obj: bpy.types.Object, index: int) -> Optional[bpy.types.Object]:
+    getters = (
+        get_object_lod_target1,
+        get_object_lod_target2,
+        get_object_lod_target3,
+        get_object_lod_target4,
+        get_object_lod_target5,
+    )
+    if not 1 <= index <= len(getters):
+        raise ValueError(f"LOD index must be between 1 and {len(getters)}, got {index}")
+    return getters[index - 1](obj)
+
 # -------------------------------------------------------------------
 #   Register & Unregister
 # -------------------------------------------------------------------

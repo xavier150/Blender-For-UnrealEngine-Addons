@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 
-from typing import List, Set, Dict
+from typing import List, Set, Dict, Union
 
 import bpy
 
@@ -20,7 +20,7 @@ from .. import bfu_socket
 from . import bfu_check_list
 from . import bfu_check_props
 
-def get_potential_errors() -> List[bfu_check_props.BFU_OT_UnrealPotentialError]:
+def get_potential_errors() -> Union[List[bfu_check_props.BFU_OT_UnrealPotentialError], "bpy.types.bpy_prop_collection[bfu_check_props.BFU_OT_UnrealPotentialError]"]:
     errors = bfu_check_props.get_scene_potential_errors()
     return errors if errors is not None else []
 
@@ -28,15 +28,10 @@ def get_potential_issue_by_index(index: int) -> bfu_check_props.BFU_OT_UnrealPot
     return get_potential_errors()[index]
 
 def remove_potential_by_index(index: int):
-    errors = bfu_check_props.get_scene_potential_errors()
-    if errors is None:
-        raise IndexError(index)
-    errors.remove(index)
+    bfu_check_props.remove_scene_potential_error(index)
 
 def clear_potential_errors():
-    errors = bfu_check_props.get_scene_potential_errors()
-    if errors is not None:
-        errors.clear()
+    bfu_check_props.clear_scene_potential_errors()
 
 def process_general_fix()-> Dict[str, str]:
     time_log = bfu_export_logs.bfu_process_time_logs_utils.start_time_log("Clean before export")

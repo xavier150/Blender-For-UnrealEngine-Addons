@@ -48,26 +48,30 @@ class CachedActionArmatureInfo():
         self.action_export_enum: BFU_AnimActionExportEnum = BFU_AnimActionExportEnum.EXPORT_AUTO
 
     def set_object(self, obj: bpy.types.Object) -> None:
+        from ..bfu_lod import bfu_lod_props
+        from ..bfu_skeletal_mesh import bfu_skeletal_mesh_props
         self.obj_name = obj.name
         if isinstance(obj.data, bpy.types.Armature):
             self.armature_bone_count = len(obj.data.bones)
         else:
             self.armature_bone_count = 0
-        self.export_as_lod_mesh = obj.bfu_export_as_lod_mesh  # type: ignore[attr-defined]
+        self.export_as_lod_mesh = bfu_lod_props.get_object_export_as_lod_mesh(obj)
         self.anim_nla_use = bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj)
-        self.export_skeletal_mesh_as_static_mesh = obj.bfu_export_skeletal_mesh_as_static_mesh  # type: ignore[attr-defined]
+        self.export_skeletal_mesh_as_static_mesh = bfu_skeletal_mesh_props.get_object_export_skeletal_mesh_as_static_mesh(obj)
         self.action_export_enum = bfu_anim_action.bfu_anim_action_props.get_object_anim_action_export_enum(obj)
 
     def is_identical(self, obj: bpy.types.Object) -> bool:
+        from ..bfu_lod import bfu_lod_props
+        from ..bfu_skeletal_mesh import bfu_skeletal_mesh_props
         if self.obj_name != obj.name:
             return False
         if self.armature_bone_count != (len(obj.data.bones) if isinstance(obj.data, bpy.types.Armature) else 0):
             return False
-        if self.export_as_lod_mesh != obj.bfu_export_as_lod_mesh:  # type: ignore[attr-defined]
+        if self.export_as_lod_mesh != bfu_lod_props.get_object_export_as_lod_mesh(obj):
             return False
         if self.anim_nla_use != bfu_anim_nla.bfu_anim_nla_props.get_object_anim_nla_use(obj):
             return False
-        if self.export_skeletal_mesh_as_static_mesh != obj.bfu_export_skeletal_mesh_as_static_mesh:  # type: ignore[attr-defined]
+        if self.export_skeletal_mesh_as_static_mesh != bfu_skeletal_mesh_props.get_object_export_skeletal_mesh_as_static_mesh(obj):
             return False
         if self.action_export_enum.value != bfu_anim_action.bfu_anim_action_props.get_object_anim_action_export_enum(obj).value:
             return False

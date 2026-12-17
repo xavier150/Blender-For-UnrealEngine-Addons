@@ -8,13 +8,14 @@
 # ----------------------------------------------
 
 import math
-from typing import Dict, Any, List, Union, TYPE_CHECKING, Optional, Tuple
+from typing import Dict, Any, List, Union, Optional, Tuple
 
 import bpy
 import mathutils
 
 from .. import bbpl
 from .. import bpl
+from . import bfu_spline_props
 from . import bfu_spline_unreal_utils
 from . import bfu_spline_utils
 
@@ -123,11 +124,10 @@ class BFU_SimpleSplinePoint():
         ue_position.y = -self.position.y  # Invert Y
         ue_position.z = self.position.z
 
-        vector_scale = (
-            mathutils.Vector((1, 1, 1))
-            if TYPE_CHECKING else
-                mathutils.Vector(bpy.context.scene.bfu_spline_vector_scale)
-        )
+        scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required for spline vector scaling")
+        vector_scale = mathutils.Vector(bfu_spline_props.get_scene_spline_vector_scale(scene))
         ue_position *= vector_scale
         return ue_position
 
@@ -145,11 +145,10 @@ class BFU_SimpleSplinePoint():
         tangent.y = -tangent.y * 3.0  # Invert Y
         tangent.z = tangent.z * 3.0
 
-        vector_scale = (
-            mathutils.Vector((1, 1, 1))
-            if TYPE_CHECKING else
-            mathutils.Vector(bpy.context.scene.bfu_spline_vector_scale)
-        )
+        scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required for spline vector scaling")
+        vector_scale = mathutils.Vector(bfu_spline_props.get_scene_spline_vector_scale(scene))
         return tangent * vector_scale
 
     def get_leave_tangent_loc(self) -> mathutils.Vector:
@@ -161,11 +160,10 @@ class BFU_SimpleSplinePoint():
         tangent.y = -tangent.y * 3.0
         tangent.z = tangent.z * 3.0
 
-        vector_scale = (
-            mathutils.Vector((1, 1, 1))
-            if TYPE_CHECKING else
-            mathutils.Vector(bpy.context.scene.bfu_spline_vector_scale)
-        )
+        scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required for spline vector scaling")
+        vector_scale = mathutils.Vector(bfu_spline_props.get_scene_spline_vector_scale(scene))
         return tangent * vector_scale
 
 
@@ -438,10 +436,7 @@ class BFU_SimpleSpline():
         elif spline_data.type in ["NURBS"]:
             
             # Duplicate and resample spline
-            if TYPE_CHECKING:
-                spline_resample_resolution: int = 12
-            else:
-                spline_resample_resolution: int = spline_obj.bfu_spline_resample_resolution
+            spline_resample_resolution = bfu_spline_props.get_object_spline_resample_resolution(spline_obj)
 
             resampled_spline_obj: Optional[bpy.types.Object] = bfu_spline_utils.create_resampled_spline(spline_data, spline_resample_resolution)
             if resampled_spline_obj and resampled_spline_obj.data:
@@ -472,7 +467,7 @@ class BFU_SplinesList():
     def __init__(self, spline: bpy.types.Object):
         # Context stats
         self.spline_name: str = spline.name
-        self.desired_spline_type: str = spline.bfu_desired_spline_type  # type: ignore
+        self.desired_spline_type: str = bfu_spline_props.get_object_desired_spline_type(spline)
         self.ue_spline_component_class: str = bfu_spline_unreal_utils.get_spline_unreal_component(spline)
         self.simple_splines: Dict[int, BFU_SimpleSpline] = {}
 

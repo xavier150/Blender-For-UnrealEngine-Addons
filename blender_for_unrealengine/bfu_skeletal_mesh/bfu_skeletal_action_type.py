@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 from pathlib import Path
-from typing import List, Any, Optional, Dict, TYPE_CHECKING, Tuple
+from typing import List, Any, Optional, Dict, Tuple
 
 import bpy
 
@@ -26,6 +26,7 @@ from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 from . import bfu_export_action_package
 from . import bfu_export_procedure
 from . import bfu_skeletal_action_utils
+from . import bfu_skeletal_mesh_props
 
 class BFU_SkeletalActionAnimation(BFU_ObjectAssetClass):
     def __init__(self):
@@ -58,13 +59,11 @@ class BFU_SkeletalActionAnimation(BFU_ObjectAssetClass):
         return bfu_export_filter.bfu_export_filter_utils.get_use_animation_export()
 
     def get_asset_import_directory_path(self, data: Any, details: Any = None, extra_path: Optional[Path] = None) -> Path:
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
         anim_subfolder_name: str = ""
         scene = bpy.context.scene
         if scene is not None:
-            if TYPE_CHECKING:
-                anim_subfolder_name = ""
-            else:
-                anim_subfolder_name = scene.bfu_anim_subfolder_name  # type: ignore[attr-defined]
+            anim_subfolder_name = bfu_export_nomenclature_props.get_anim_subfolder_name(scene)
 
         dirpath: Path = bfu_base_object.bfu_base_obj_utils.get_obj_import_location(data)
         dirpath /= anim_subfolder_name
@@ -75,19 +74,21 @@ class BFU_SkeletalActionAnimation(BFU_ObjectAssetClass):
 ####################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
             if self.get_asset_type(data, details).value == AssetType.ANIM_POSE.value:
-                return scene.bfu_pose_prefix_export_name  # type: ignore[attr-defined]
+                return bfu_export_nomenclature_props.get_pose_prefix_export_name(scene)
             else:
-                return scene.bfu_anim_prefix_export_name  # type: ignore[attr-defined]
+                return bfu_export_nomenclature_props.get_anim_prefix_export_name(scene)
         else:
             return ""
         
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_skeletal_animation_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_skeletal_animation_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:
@@ -102,12 +103,13 @@ class BFU_SkeletalActionAnimation(BFU_ObjectAssetClass):
         )
 
     def get_asset_folder_path(self, data: bpy.types.Object, details: Any = None) -> Path:
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
         # Add skeletal sub folder path
-        if bpy.context:
-            scene = bpy.context.scene
-            if data.bfu_create_sub_folder_with_skeletal_mesh_name:  # type: ignore[attr-defined]
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            if bfu_skeletal_mesh_props.get_object_create_sub_folder_with_skeletal_mesh_name(data):
                 sub_folder = bfu_basics.valid_file_name(data.name)
-                return Path(sub_folder) / scene.bfu_anim_subfolder_name  # type: ignore[attr-defined]
+                return Path(sub_folder) / bfu_export_nomenclature_props.get_anim_subfolder_name(scene)
         return Path()
    
 # ###################################################################
@@ -123,6 +125,7 @@ class BFU_SkeletalActionAnimation(BFU_ObjectAssetClass):
 # ####################################################################
 
     def get_asset_export_data(self, data: bpy.types.Object, details: bpy.types.Action, search_mode: AssetDataSearchMode) -> List[AssetToExport]:
+        from ..bfu_anim_base import bfu_anim_base_props
         asset_list: List[AssetToExport] = []
 
         # One asset per action. Can be action or pose for one frame actions.
@@ -139,7 +142,7 @@ class BFU_SkeletalActionAnimation(BFU_ObjectAssetClass):
             self.set_package_file(pak, data, details)
 
             if search_mode.search_package_content():
-                if data.bfu_export_animation_without_mesh: # type: ignore[attr-defined]
+                if bfu_anim_base_props.get_object_export_animation_without_mesh(data):
                     pak.add_object(data)
                 else:
                     pak.add_objects(bfu_base_object.bfu_base_obj_utils.get_exportable_objects(data))

@@ -18,6 +18,9 @@ def get_tools_presets_properties_expanded(scene: bpy.types.Scene) -> bool:
 def get_selected_global_preset_path(wm: bpy.types.WindowManager) -> str:
     return getattr(wm, "bfu_selected_global_preset_path", "")
 
+def set_selected_global_preset_path(wm: bpy.types.WindowManager, filepath: str) -> None:
+    wm.bfu_selected_global_preset_path = filepath  # type: ignore[attr-defined]
+
 
 # -------------------------------------------------------------------
 #   Register & Unregister

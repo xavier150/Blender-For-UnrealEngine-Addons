@@ -64,6 +64,15 @@ def get_object_fix_axis_flippings_warp_target(obj: bpy.types.Object) -> Tuple[fl
     return obj.bfu_fix_axis_flippings_warp_target  # type: ignore
 
 
+def get_object_custom_camera_actor(obj: bpy.types.Object) -> str:
+    return obj.bfu_custom_camera_actor  # type: ignore
+
+def get_object_custom_camera_default_actor(obj: bpy.types.Object) -> str:
+    return obj.bfu_custom_camera_default_actor  # type: ignore
+
+def get_object_custom_camera_component(obj: bpy.types.Object) -> str:
+    return obj.bfu_custom_camera_component  # type: ignore
+
 
 
 

@@ -121,19 +121,25 @@ class BFU_OT_UpdateStaticCollectionButton(bpy.types.Operator):
                 name = col.name
                 use = col.use
                 col_list_save.append((name, use))
-            scene.bfu_static_collection_asset_list.clear() # type: ignore
+            clear_scene_static_collection_asset_list(scene)
             for col in bpy.data.collections:
-                scene.bfu_static_collection_asset_list.add().name = col.name # type: ignore
+                add_scene_static_collection_asset_list_item(scene).name = col.name
                 use_from_last = set_use_from_last(col_list_save, col.name)
-                scene.bfu_static_collection_asset_list[col.name].use = use_from_last # type: ignore
+                get_scene_static_collection_asset_list(scene)[col.name].use = use_from_last
         scene = context.scene
         if scene:
             update_export_collection_list(scene)
         return {'FINISHED'}
 
 
-def get_scene_static_collection_asset_list(scene: bpy.types.Scene) -> List[BFU_OT_SceneStaticCollectionExport]:
+def get_scene_static_collection_asset_list(scene: bpy.types.Scene) -> "bpy.types.bpy_prop_collection[BFU_OT_SceneStaticCollectionExport]":
     return scene.bfu_static_collection_asset_list  # type: ignore
+
+def clear_scene_static_collection_asset_list(scene: bpy.types.Scene) -> None:
+    scene.bfu_static_collection_asset_list.clear()  # type: ignore
+
+def add_scene_static_collection_asset_list_item(scene: bpy.types.Scene) -> BFU_OT_SceneStaticCollectionExport:
+    return scene.bfu_static_collection_asset_list.add()  # type: ignore
 
 def get_scene_active_static_collection_asset_list(scene: bpy.types.Scene) -> int:
     return scene.bfu_active_static_collection_asset_list  # type: ignore

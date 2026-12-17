@@ -22,6 +22,7 @@ class BFU_Checker_ArmatureBoneData(bfu_checker):
 
     # Check the parameters of the ARMATURE bones
     def run_asset_check(self, asset: AssetToExport):
+        from ....bfu_skeletal_mesh import bfu_skeletal_mesh_props
         if not asset.asset_type.is_skeletal():
             return
 
@@ -29,7 +30,7 @@ class BFU_Checker_ArmatureBoneData(bfu_checker):
             if not isinstance(obj.data, bpy.types.Armature):
                 continue
             for bone in obj.data.bones:
-                if (not obj.bfu_export_deform_only or (bone.use_deform and obj.bfu_export_deform_only)):  # type: ignore
+                if (not bfu_skeletal_mesh_props.get_object_export_deform_only(obj) or (bone.use_deform and bfu_skeletal_mesh_props.get_object_export_deform_only(obj))):
 
                     if bone.bbone_segments > 1:
                         my_po_error = self.add_potential_error()

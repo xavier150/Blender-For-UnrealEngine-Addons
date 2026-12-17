@@ -18,6 +18,9 @@ from .bfu_modular_skeletal_mesh_type import BFU_UI_ModularSkeletalSpecifiedParts
 def get_modular_skeletal_specified_parts_meshs_template(obj: bpy.types.Object) -> BFU_UI_ModularSkeletalSpecifiedPartsMeshs:
     return obj.bfu_modular_skeletal_specified_parts_meshs_template  # type: ignore[attr-defined]
 
+def get_modular_skeletal_specified_parts_active_index(obj: bpy.types.Object) -> int:
+    return get_modular_skeletal_specified_parts_meshs_template(obj).get_active_index()  # type: ignore
+
 def get_modular_objects_from_part(part: BFU_UI_ModularSkeletalSpecifiedPartsMeshItem) -> List[bpy.types.Object]:
     objects: List[bpy.types.Object] = []
     scene = bpy.context.scene

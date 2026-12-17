@@ -20,11 +20,12 @@ class BFU_Checker_ArmatureNoDeformBone(bfu_checker):
 
     # Check that the skeleton has at least one deform bone
     def run_asset_check(self, asset: AssetToExport):
+        from ....bfu_skeletal_mesh import bfu_skeletal_mesh_props
         if not asset.asset_type.is_skeletal():
             return
 
         for obj in self.get_armatures_to_check(asset):
-            if obj.bfu_export_deform_only:  # type: ignore
+            if bfu_skeletal_mesh_props.get_object_export_deform_only(obj):
                 if not isinstance(obj.data, bpy.types.Armature):
                     continue
                 has_deform_bone = any(bone.use_deform for bone in obj.data.bones)

@@ -22,6 +22,7 @@ def get_export_asset_logs_details(exported_asset_log: List[bfu_asset_export_logs
     Returns:
         str: The formatted export log.
     """
+    from ..bfu_lod import bfu_lod_props
     asset_counts: Dict[AssetType, int] = {}
 
     # Initialize variables
@@ -74,7 +75,7 @@ def get_export_asset_logs_details(exported_asset_log: List[bfu_asset_export_logs
             elif asset_type == asset_type.COLLECTION_AS_STATIC_MESH:
                 primary_info = f"Collection ({asset_type.get_friendly_name()})"
             else:
-                export_as_lod: bool = package.objects[0].bfu_export_as_lod_mesh  # type: ignore[attr-defined]
+                export_as_lod = bfu_lod_props.get_object_export_as_lod_mesh(package.objects[0])
                 primary_info = f"{asset_type.get_friendly_name()} (LOD)" if package.objects[0] and export_as_lod else asset_type.get_friendly_name()
 
             export_time = bpl.utils.get_formatted_time(asset.get_package_export_time(package))

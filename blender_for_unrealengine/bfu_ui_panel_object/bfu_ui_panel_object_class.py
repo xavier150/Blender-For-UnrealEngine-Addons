@@ -39,6 +39,7 @@ from .. import bfu_ui
 from .. import bfu_uv_map
 from .. import bfu_vertex_color
 from ..bfu_presets import bfu_object_presets
+from ..bfu_propertys import bfu_scene_propertys
 
 
 
@@ -86,7 +87,7 @@ class BFU_PT_BlenderForUnrealObject(bpy.types.Panel):
         events.stop_last_and_start_new_event("Draw Tab Buttons")
         scene = context.scene
         layout.row().prop(scene, "bfu_active_tab", expand=True)
-        if scene.bfu_active_tab == "OBJECT":  # type: ignore
+        if scene is not None and bfu_scene_propertys.get_scene_active_tab(scene) == "OBJECT":
             layout.row().prop(scene, "bfu_active_object_tab", expand=True)
         events.stop_last_event()
 

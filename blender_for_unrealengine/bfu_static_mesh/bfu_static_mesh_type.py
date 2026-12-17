@@ -39,18 +39,20 @@ class BFU_StaticMesh(BFU_ObjectAssetClass):
 # ###################################################################
 
     def support_asset_type(self, data: Any, details: Any = None) -> bool:
+        from ..bfu_skeletal_mesh import bfu_skeletal_mesh_props
+        from ..bfu_spline import bfu_spline_props
         if not isinstance(data, bpy.types.Object):
             return False
         if details is not None:
             return False
         
         if data.type == "ARMATURE":
-            if data.bfu_export_skeletal_mesh_as_static_mesh:  # type: ignore
+            if bfu_skeletal_mesh_props.get_object_export_skeletal_mesh_as_static_mesh(data):
                 return True
             return False
         
         if data.type == "CURVE":
-            if data.bfu_export_spline_as_static_mesh:  # type: ignore
+            if bfu_spline_props.get_object_export_spline_as_static_mesh(data):
                 return True
             return False
         
@@ -80,14 +82,17 @@ class BFU_StaticMesh(BFU_ObjectAssetClass):
 # ###################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            return bpy.context.scene.bfu_static_mesh_prefix_export_name  # type: ignore
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_static_mesh_prefix_export_name(scene)
         return ""
 
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_static_mesh_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_static_mesh_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:
@@ -107,7 +112,7 @@ class BFU_StaticMesh(BFU_ObjectAssetClass):
 
     def get_asset_export_data(self, data: bpy.types.Object, details: Any, search_mode: AssetDataSearchMode)-> List[AssetToExport]:
         
-        if data.bfu_export_as_lod_mesh: # type: ignore[attr-defined]
+        if bfu_lod.bfu_lod_props.get_object_export_as_lod_mesh(data):
             # Asset exported as Lod will be included as package content in the Lod0 Asset.
             return []
         
@@ -128,7 +133,7 @@ class BFU_StaticMesh(BFU_ObjectAssetClass):
 
 
         for i in range(1, bfu_lod.bfu_lod_utils.get_last_lod_index() + 1):
-            target = getattr(data, f"bfu_lod_target{i}", None)
+            target = bfu_lod.bfu_lod_props.get_object_lod_target(data, i)
             if target and target.name in bpy.data.objects:
 
                 if search_mode.search_packages():

@@ -46,6 +46,21 @@ def get_spline_desired_component_enum_property_list() -> List[Tuple[str, str, st
 def get_default_spline_desired_component() -> str:
     return BFU_SplineDesiredComponent.default().value
 
+def get_object_desired_spline_type(obj: bpy.types.Object) -> str:
+    return obj.bfu_desired_spline_type  # type: ignore
+
+def get_object_spline_resample_resolution(obj: bpy.types.Object) -> int:
+    return obj.bfu_spline_resample_resolution  # type: ignore
+
+def get_object_custom_spline_component(obj: bpy.types.Object) -> str:
+    return obj.bfu_custom_spline_component  # type: ignore
+
+def get_object_export_spline_as_static_mesh(obj: bpy.types.Object) -> bool:
+    return obj.bfu_export_spline_as_static_mesh  # type: ignore
+
+def get_scene_spline_vector_scale(scene: bpy.types.Scene) -> Tuple[float, float, float]:
+    return scene.bfu_spline_vector_scale  # type: ignore
+
 def get_preset_values() -> List[str]:
     preset_values = [
         'obj.bfu_desired_spline_type',

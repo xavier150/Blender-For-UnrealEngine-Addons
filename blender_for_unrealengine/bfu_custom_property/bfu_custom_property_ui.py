@@ -12,6 +12,7 @@ import bpy
 from .. import bfu_skeletal_mesh
 from .. import bfu_static_mesh
 from ..bfu_skeletal_mesh.bfu_export_procedure import BFU_FileTypeEnum
+from . import bfu_custom_property_props
 
 def draw_ui_custom_property(layout: bpy.types.UILayout, obj: bpy.types.Object):
     if bfu_skeletal_mesh.bfu_skeletal_mesh_utils.is_skeletal_mesh(obj):
@@ -22,6 +23,6 @@ def draw_ui_custom_property(layout: bpy.types.UILayout, obj: bpy.types.Object):
     if export_type.value == BFU_FileTypeEnum.FBX.value:
         layout.prop(obj, "bfu_fbx_export_with_custom_props")
         custom_props_layout = layout.column()
-        custom_props_layout.enabled = obj.bfu_fbx_export_with_custom_props
+        custom_props_layout.enabled = bfu_custom_property_props.get_object_fbx_export_with_custom_props(obj)
         custom_props_layout.prop(obj, "bfu_do_not_import_curve_with_zero")
     

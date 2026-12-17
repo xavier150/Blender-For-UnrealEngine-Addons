@@ -13,6 +13,7 @@ from typing import Any, Set
 import bpy
 
 from . import bfu_light_map_utils
+from . import bfu_light_map_props
 
 
 class BFU_OT_ComputLightMap(bpy.types.Operator):
@@ -25,7 +26,7 @@ class BFU_OT_ComputLightMap(bpy.types.Operator):
         obj = context.object
         if obj:
             new_surface_area: float = bfu_light_map_utils.get_export_real_surface_area(obj)
-            obj.bfu_computed_static_mesh_light_map_res = new_surface_area  # type: ignore
+            bfu_light_map_props.set_object_computed_static_mesh_light_map_res(obj, new_surface_area)
             self.report(
                 {'INFO'},
                 "Light map area updated to " + str(round(new_surface_area)) + ". " +

@@ -56,14 +56,17 @@ class BFU_Camera(BFU_ObjectAssetClass):
 # ###################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            return bpy.context.scene.bfu_camera_prefix_export_name  # type: ignore
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_camera_prefix_export_name(scene)
         return ""
 
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_camera_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_camera_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:

@@ -12,6 +12,8 @@ from typing import Callable, List, Union
 
 import bpy
 
+from ..bfu_propertys import bfu_scene_propertys
+
 def draw_export_procedure(
     layout: bpy.types.UILayout,
     data: Union[bpy.types.Object, bpy.types.Collection],
@@ -40,11 +42,13 @@ def DisplayPropertyFilterList(active_tab:str, active_sub_tabs:List[str], include
     # Define more easily the options which must be displayed or not
 
     scene = bpy.context.scene
-    if scene.bfu_active_tab == active_tab == "OBJECT":
-        if scene.bfu_active_object_tab in active_sub_tabs or (include_all and scene.bfu_active_object_tab == "ALL"): 
+    if scene is None:
+        raise RuntimeError("An active scene is required for property filters")
+    if bfu_scene_propertys.get_scene_active_tab(scene) == active_tab == "OBJECT":
+        if bfu_scene_propertys.get_scene_active_object_tab(scene) in active_sub_tabs or (include_all and bfu_scene_propertys.get_scene_active_object_tab(scene) == "ALL"):
             return True
         
-    if scene.bfu_active_tab == active_tab == "SCENE":
+    if bfu_scene_propertys.get_scene_active_tab(scene) == active_tab == "SCENE":
         return True
     
     return False

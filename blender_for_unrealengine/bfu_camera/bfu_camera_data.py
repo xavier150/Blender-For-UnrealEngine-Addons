@@ -8,7 +8,7 @@
 # ----------------------------------------------
 
 import math
-from typing import Dict, Any, List, Tuple, TYPE_CHECKING
+from typing import Dict, Any, List, Tuple
 
 import bpy
 import mathutils
@@ -17,6 +17,7 @@ from .. import bbpl
 from .. import bfu_addon_prefs
 from .. import bfu_utils
 from .. import bpl
+from . import bfu_camera_props
 from . import bfu_camera_unreal_utils
 from . import bfu_camera_utils
 
@@ -86,7 +87,7 @@ class BFU_CameraTracks():
             self.pixel_aspect_y = 1.0
 
         self.camera_name: str = camera.name
-        self.camera_type: str = camera.bfu_desired_camera_type  # type: ignore
+        self.camera_type: str = bfu_camera_props.get_object_desired_camera_type(camera).value
         self.projection_mode: str = camera.data.type
         self.ortho_scale: float = camera.data.ortho_scale
 
@@ -171,10 +172,7 @@ class BFU_CameraTracks():
             raise ValueError(f"Invalid target_use: {target_use}. Must be 'Blender' or 'UnrealEngine'.")
            
         # convert warp_target to degrees        
-        if TYPE_CHECKING:
-            fix_axis_flippings_warp_target: mathutils.Vector = mathutils.Vector((0.0, 0.0, 0.0))
-        else:
-            fix_axis_flippings_warp_target = camera.bfu_fix_axis_flippings_warp_target
+        fix_axis_flippings_warp_target = bfu_camera_props.get_object_fix_axis_flippings_warp_target(camera)
         warp_target_degrees = [round(math.degrees(v), 1) for v in fix_axis_flippings_warp_target]
 
         # Create a copy of the current rotation array
@@ -205,10 +203,7 @@ class BFU_CameraTracks():
             array_scale: mathutils.Vector = camera_transform[2]
 
             # Fix axis flippings
-            if TYPE_CHECKING:
-                fix_axis_flippings: bool = True
-            else:
-                fix_axis_flippings = camera.bfu_fix_axis_flippings
+            fix_axis_flippings = bfu_camera_props.get_object_fix_axis_flippings(camera)
             if fix_axis_flippings:
                 array_rotation = self.fix_transform_axis_flippings(camera, array_rotation, frame, target_use)
 

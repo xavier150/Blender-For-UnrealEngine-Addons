@@ -31,6 +31,7 @@ from ..bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_type import BFU_UI_Mo
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 from . import bfu_export_procedure
 from . import bfu_export_skeletal_mesh_package
+from . import bfu_skeletal_mesh_props
 
 if TYPE_CHECKING or version_info >= (3, 10):
     from typing import TypeGuard
@@ -64,7 +65,7 @@ class BFU_SkeletalMesh(BFU_ObjectAssetClass):
             return False
         if details is not None:
             return False
-        if data.bfu_export_skeletal_mesh_as_static_mesh:  # type: ignore
+        if bfu_skeletal_mesh_props.get_object_export_skeletal_mesh_as_static_mesh(data):
             return False
         if data.type == "ARMATURE":  # type: ignore
             return True
@@ -85,14 +86,17 @@ class BFU_SkeletalMesh(BFU_ObjectAssetClass):
 # ###################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            return bpy.context.scene.bfu_skeletal_mesh_prefix_export_name  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_skeletal_mesh_prefix_export_name(scene)
         return ""
     
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_skeletal_mesh_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_skeletal_mesh_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:
@@ -103,7 +107,7 @@ class BFU_SkeletalMesh(BFU_ObjectAssetClass):
         if isinstance(details, bpy.types.Object):
 
             if bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_utils.modular_mode_is_every_meshs(data):
-                asset_name = data.name + str(data.bfu_modular_skeletal_mesh_every_meshs_separate) + details.name # type: ignore[attr-defined]
+                asset_name = data.name + str(bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_props.get_object_modular_skeletal_mesh_every_meshs_separate(data)) + details.name
                 return super().get_package_file_name(
                     data,
                     details,
@@ -131,7 +135,7 @@ class BFU_SkeletalMesh(BFU_ObjectAssetClass):
 
     def get_asset_folder_path(self, data: bpy.types.Object, details: Optional[BFU_UI_ModularSkeletalSpecifiedPartsMeshItem] = None) -> Path:
         # Add skeletal sub folder path
-        if data.bfu_create_sub_folder_with_skeletal_mesh_name:  # type: ignore[attr-defined]
+        if bfu_skeletal_mesh_props.get_object_create_sub_folder_with_skeletal_mesh_name(data):
             sub_folder = bfu_basics.valid_file_name(data.name)
             path = Path(sub_folder) / super().get_asset_folder_path(data, details)
         else:
@@ -196,7 +200,7 @@ class BFU_SkeletalMesh(BFU_ObjectAssetClass):
         elif bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_utils.modular_mode_is_every_meshs(data):
             for mesh in self.get_valid_childs_meshes(data):
 
-                asset_name = data.name + str(data.bfu_modular_skeletal_mesh_every_meshs_separate) + mesh.name # type: ignore[attr-defined]
+                asset_name = data.name + str(bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_props.get_object_modular_skeletal_mesh_every_meshs_separate(data)) + mesh.name
                 asset = AssetToExport(self, asset_name, AssetType.SKELETAL_MESH)
                 
                 import_dirpath = self.get_asset_import_directory_path(data)
@@ -220,7 +224,7 @@ class BFU_SkeletalMesh(BFU_ObjectAssetClass):
             export_filter: BFU_ExportSelectionFilterEnum = bfu_export_filter.bfu_export_filter_props.scene_export_selection_filter(scene)
             active_part: int = -1
             if export_filter.value == BFU_ExportSelectionFilterEnum.ONLY_OBJECT_AND_ACTIVE.value:
-                active_part = data.bfu_modular_skeletal_specified_parts_meshs_template.active_template_property  # type: ignore[attr-defined]
+                active_part = bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_utils.get_modular_skeletal_specified_parts_active_index(data)
 
             template = bfu_modular_skeletal_mesh.bfu_modular_skeletal_mesh_utils.get_modular_skeletal_specified_parts_meshs_template(data)
             for x, part in enumerate(template.get_template_collection()):

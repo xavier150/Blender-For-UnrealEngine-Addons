@@ -36,14 +36,16 @@ class BFU_OT_ExportProcessTimeLog(bpy.types.PropertyGroup):
         if bpy.context is None:
             return 0.0
         scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required for export time logs")
 
         self.process_id = process_id
         self.process_info = process_info
-        self.sub_step = scene.bfu_export_process_current_sub_step  # type: ignore[attr-defined]
+        self.sub_step = get_scene_export_process_current_sub_step(scene)
         self.start_time = time.perf_counter()
 
         # Increment the sub step counter
-        scene.bfu_export_process_current_sub_step += 1  # type: ignore[attr-defined]
+        set_scene_export_process_current_sub_step(scene, get_scene_export_process_current_sub_step(scene) + 1)
         
         return self.start_time
 
@@ -56,13 +58,15 @@ class BFU_OT_ExportProcessTimeLog(bpy.types.PropertyGroup):
 
         # Decrement the sub step counter
         scene = bpy.context.scene
-        scene.bfu_export_process_current_sub_step -= 1  # type: ignore[attr-defined]
+        if scene is None:
+            raise RuntimeError("An active scene is required for export time logs")
+        set_scene_export_process_current_sub_step(scene, get_scene_export_process_current_sub_step(scene) - 1)
 
         elapsed_time = self.end_time - self.start_time
-        if elapsed_time < scene.bfu_export_process_faster_time:
-            scene.bfu_export_process_faster_time = elapsed_time
-        elif elapsed_time > scene.bfu_export_process_slower_time:
-            scene.bfu_export_process_slower_time = elapsed_time
+        if elapsed_time < get_scene_export_process_faster_time(scene):
+            set_scene_export_process_faster_time(scene, elapsed_time)
+        elif elapsed_time > get_scene_export_process_slower_time(scene):
+            set_scene_export_process_slower_time(scene, elapsed_time)
 
         return elapsed_time
 
@@ -74,9 +78,11 @@ class BFU_OT_ExportProcessTimeLog(bpy.types.PropertyGroup):
             result = bpl.color_set.red("Never finished")
 
         scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required for export time logs")
         elapsed = self.end_time - self.start_time
-        faster: float = scene.bfu_export_process_faster_time # type: ignore[attr-defined]
-        slower: float = scene.bfu_export_process_slower_time # type: ignore[attr-defined]
+        faster = get_scene_export_process_faster_time(scene)
+        slower = get_scene_export_process_slower_time(scene)
 
         # Colorize 20% faster times in green, 20% slower in red and other in yellow
         faster_max: float = ((slower - faster) * 0.2) + faster # 20% faster
@@ -107,26 +113,28 @@ class SafeTimeLogHandle():
             return 0.0
         self.print_log(self.get_process_info(), "Start!")
         scene = bpy.context.scene
-        process_task = scene.bfu_export_process_time_logs.add()  # type: ignore[attr-defined]
-        if TYPE_CHECKING:
-            process_task = BFU_OT_ExportProcessTimeLog()
+        if scene is None:
+            raise RuntimeError("An active scene is required for export time logs")
+        process_task = add_scene_process_time_log(scene)
         return process_task.start_timer(self.process_id, timer_name)
 
     def get_process_time_unique_id(self) -> str:
         if bpy.context is None:
             return ""
         scene = bpy.context.scene
+        if scene is None:
+            raise RuntimeError("An active scene is required for export time logs")
         prefix = "pid_"
-        index = str(len(scene.bfu_export_process_time_logs))  # type: ignore[attr-defined]
+        index = str(len(get_scene_process_time_logs(scene)))
         return prefix + index
 
     def get_process_ref(self) -> Optional[BFU_OT_ExportProcessTimeLog]:
         if bpy.context is None:
             return None
         scene = bpy.context.scene
-        for process_task in scene.bfu_export_process_time_logs:  # type: ignore[attr-defined]
-            if TYPE_CHECKING:
-                process_task = BFU_OT_ExportProcessTimeLog()
+        if scene is None:
+            raise RuntimeError("An active scene is required for export time logs")
+        for process_task in get_scene_process_time_logs(scene):
             if process_task.process_id == self.process_id:
                 return process_task
         return None
@@ -161,6 +169,33 @@ class SafeTimeGroup():
     def end_last_timer(self) -> None:
         if self.log_handles:
             self.log_handles[-1].end_time_log()
+
+def get_scene_export_process_current_sub_step(scene: bpy.types.Scene) -> int:
+    return scene.bfu_export_process_current_sub_step  # type: ignore[attr-defined]
+
+def set_scene_export_process_current_sub_step(scene: bpy.types.Scene, value: int) -> None:
+    scene.bfu_export_process_current_sub_step = value  # type: ignore[attr-defined]
+
+def get_scene_export_process_faster_time(scene: bpy.types.Scene) -> float:
+    return scene.bfu_export_process_faster_time  # type: ignore[attr-defined]
+
+def set_scene_export_process_faster_time(scene: bpy.types.Scene, value: float) -> None:
+    scene.bfu_export_process_faster_time = value  # type: ignore[attr-defined]
+
+def get_scene_export_process_slower_time(scene: bpy.types.Scene) -> float:
+    return scene.bfu_export_process_slower_time  # type: ignore[attr-defined]
+
+def set_scene_export_process_slower_time(scene: bpy.types.Scene, value: float) -> None:
+    scene.bfu_export_process_slower_time = value  # type: ignore[attr-defined]
+
+def get_scene_process_time_logs(scene: bpy.types.Scene) -> "bpy.types.bpy_prop_collection[BFU_OT_ExportProcessTimeLog]":
+    return scene.bfu_export_process_time_logs  # type: ignore[attr-defined]
+
+def add_scene_process_time_log(scene: bpy.types.Scene) -> BFU_OT_ExportProcessTimeLog:
+    return scene.bfu_export_process_time_logs.add()  # type: ignore[attr-defined]
+
+def clear_scene_process_time_logs(scene: bpy.types.Scene) -> None:
+    scene.bfu_export_process_time_logs.clear()  # type: ignore[attr-defined]
 
 classes = (
     BFU_OT_ExportProcessTimeLog,

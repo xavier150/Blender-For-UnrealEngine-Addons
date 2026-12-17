@@ -8,8 +8,6 @@
 # ----------------------------------------------
 
 
-from typing import TYPE_CHECKING
-
 import bpy
 
 from . import bfu_anim_action
@@ -25,15 +23,10 @@ def get_collection_file_name(collection: bpy.types.Collection, desired_name: str
     if scene is None:
         raise ValueError("Scene is None")
 
-    if TYPE_CHECKING:
-        class FakeScene(bpy.types.Scene):
-            bfu_static_mesh_prefix_export_name: str = ""
-            bfu_static_mesh_prefix_export_name: str = ""
-        scene = FakeScene()
-
+    prefix = bfu_export_nomenclature.bfu_export_nomenclature_props.get_static_mesh_prefix_export_name(scene)
     if desired_name:
-        return bfu_basics.valid_file_name(scene.bfu_static_mesh_prefix_export_name + desired_name + fileType)
-    return bfu_basics.valid_file_name(scene.bfu_static_mesh_prefix_export_name + collection.name + fileType)
+        return bfu_basics.valid_file_name(prefix + desired_name + fileType)
+    return bfu_basics.valid_file_name(prefix + collection.name + fileType)
 
 
 def get_nonlinear_animation_file_name(obj: bpy.types.Object, fileType: str = ".fbx") -> str:

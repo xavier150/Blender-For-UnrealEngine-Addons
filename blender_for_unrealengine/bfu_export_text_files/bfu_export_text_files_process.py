@@ -23,6 +23,7 @@ from . import bfu_export_text_files_utils
 
 
 def write_all_data_files(exported_asset_log: List[bfu_export_logs.bfu_asset_export_logs_types.ExportedAssetLog]) -> None:
+    from ..bfu_export_filter import bfu_export_filter_props
 
     time_log = bfu_export_logs.bfu_process_time_logs_utils.start_time_log("Write text files")
     scene = bpy.context.scene
@@ -33,12 +34,12 @@ def write_all_data_files(exported_asset_log: List[bfu_export_logs.bfu_asset_expo
 
 
     # Export log
-    if scene.bfu_use_text_export_log:
+    if bfu_export_filter_props.scene_use_text_export_log(scene):
         Text = bpy.app.translations.pgettext("This file was generated with the addons Blender for UnrealEngine : https://github.com/xavier150/Blender-For-UnrealEngine-Addons", "interface.write_text_additional_track_start") + "\n"
         Text += "" + "\n"
         Text += bfu_export_logs.bfu_asset_export_logs_utils.get_export_asset_logs_details(exported_asset_log)
 
-        Filename = bfu_basics.valid_file_name(scene.bfu_file_export_log_name)
+        Filename = bfu_basics.valid_file_name(bfu_export_nomenclature.bfu_export_nomenclature_props.get_file_export_log_name(scene))
         log_fullpath = root_dirpath / Filename
         bfu_export_text_files_utils.export_single_text_file(Text, log_fullpath)
 
@@ -54,7 +55,7 @@ def write_all_data_files(exported_asset_log: List[bfu_export_logs.bfu_asset_expo
         bfu_path = Path(bbpl.blender_addon.addon_utils.get_addon_path("Unreal Engine Assets Exporter")) / "bfu_import_module"
 
     # Asset data
-    if scene.bfu_use_text_import_asset_script:
+    if bfu_export_filter_props.scene_use_text_import_asset_script(scene):
         json_data = bfu_export_text_files_asset_data.write_main_assets_data(exported_asset_log)
         asset_data_fullpath = bfu_export_nomenclature.bfu_export_nomenclature_utils.get_import_asset_data_path(scene)
         bfu_export_text_files_utils.export_single_json_file(json_data, asset_data_fullpath)
@@ -67,14 +68,14 @@ def write_all_data_files(exported_asset_log: List[bfu_export_logs.bfu_asset_expo
             copyfile(source, destination)
 
     # Sequencer data
-    if scene.bfu_use_text_import_sequence_script:
+    if bfu_export_filter_props.scene_use_text_import_sequence_script(scene):
         json_data = bfu_export_text_files_sequencer_data.write_sequencer_tracks_data(exported_asset_log)
         sequencer_data_fullpath = root_dirpath / "ImportSequencerData.json"
         bfu_export_text_files_utils.export_single_json_file(json_data, sequencer_data_fullpath)
 
 
         source = bfu_path / "sequencer_import_script.py"
-        filename = bfu_basics.valid_file_name(scene.bfu_file_import_sequencer_script_name)
+        filename = bfu_basics.valid_file_name(bfu_export_nomenclature.bfu_export_nomenclature_props.get_file_import_sequencer_script_name(scene))
         destination = root_dirpath / filename
         if bfu_export_text_files_utils.is_read_only(destination):
             print(f"Cannot replace '{destination}': File is read-only.")

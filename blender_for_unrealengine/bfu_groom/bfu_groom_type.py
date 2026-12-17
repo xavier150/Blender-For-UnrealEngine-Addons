@@ -31,11 +31,12 @@ class BFU_Groom(BFU_ObjectAssetClass):
 # ###################################################################
 
     def support_asset_type(self, data: Any, details: Any = None) -> bool:
+        from . import bfu_groom_props
         if not isinstance(data, bpy.types.Object):
             return False
         if details is not None:
             return False
-        if data.bfu_export_as_groom_simulation:  # type: ignore[attr-defined]
+        if bfu_groom_props.get_object_export_as_groom_simulation(data):
             return True
         return False
 
@@ -54,14 +55,17 @@ class BFU_Groom(BFU_ObjectAssetClass):
 ####################################################################
 
     def get_package_file_prefix(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            return bpy.context.scene.bfu_groom_simulation_prefix_export_name  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_groom_simulation_prefix_export_name(scene)
         return ""
 
     def get_export_file_path(self, data: Any, details: Any = None) -> str:
-        if bpy.context:
-            scene = bpy.context.scene
-            return scene.bfu_export_groom_file_path  # type: ignore[attr-defined]
+        from ..bfu_export_nomenclature import bfu_export_nomenclature_props
+        scene = bpy.context.scene if bpy.context else None
+        if scene is not None:
+            return bfu_export_nomenclature_props.get_export_groom_file_path(scene)
         return ""
 
     def get_package_file_type(self, data: bpy.types.Object, details: Any = None) -> BFU_FileTypeEnum:

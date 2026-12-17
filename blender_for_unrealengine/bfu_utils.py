@@ -14,7 +14,7 @@ import math
 import os
 import string
 from pathlib import Path
-from typing import List, Tuple, Optional, TYPE_CHECKING, Any, Union
+from typing import List, Tuple, Optional, Any, Union
 
 import bmesh
 import bpy
@@ -235,6 +235,7 @@ def evaluate_camera_position(camera: bpy.types.Object, previous_euler: mathutils
     # TODO
 
 def evaluate_camera_position_for_unreal(camera: bpy.types.Object, previous_euler: mathutils.Euler = mathutils.Euler()) -> Tuple[mathutils.Vector, List[float], mathutils.Vector]:
+    from .bfu_adv_object import bfu_adv_obj_props
     # Get Transform
     if not isinstance(camera.data, bpy.types.Camera):
         raise TypeError(f"Object {camera.name} is not a camera")
@@ -246,10 +247,7 @@ def evaluate_camera_position_for_unreal(camera: bpy.types.Object, previous_euler
     matrix_x = mathutils.Matrix.Rotation(math.radians(-90.0), 4, 'X')
     matrix: mathutils.Matrix = camera.matrix_world @ matrix_y @ matrix_x
     loc: mathutils.Vector = matrix.to_translation() * 100 * unit_scale
-    if TYPE_CHECKING:
-        additional_location_for_export: mathutils.Vector = mathutils.Vector((0, 0, 0))
-    else:
-        additional_location_for_export = camera.bfu_additional_location_for_export
+    additional_location_for_export = bfu_adv_obj_props.get_object_additional_location_for_export(camera)
     loc += additional_location_for_export
     rot: mathutils.Euler = matrix.to_euler("XYZ", previous_euler)
     scale: mathutils.Vector = matrix.to_scale() * unit_scale * display_size
@@ -589,17 +587,23 @@ def clean_filename_for_unreal(filename: str) -> str:
     return filename
 
 def get_import_asset_script_command() -> str:
+    from .bfu_export_nomenclature import bfu_export_nomenclature_props
     scene = bpy.context.scene
-    fileName = scene.bfu_file_import_asset_script_name
-    absdirpath = Path(bpy.path.abspath(scene.bfu_export_other_file_path)).resolve()
+    if scene is None:
+        raise RuntimeError("An active scene is required for import script commands")
+    fileName = bfu_export_nomenclature_props.get_file_import_asset_script_name(scene)
+    absdirpath = Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_other_file_path(scene))).resolve()
     fullpath = absdirpath / fileName
     return 'py "'+str(fullpath)+'"'
 
 
 def get_import_sequencer_script_command() -> str:
+    from .bfu_export_nomenclature import bfu_export_nomenclature_props
     scene = bpy.context.scene
-    fileName = scene.bfu_file_import_sequencer_script_name
-    absdirpath = Path(bpy.path.abspath(scene.bfu_export_other_file_path)).resolve()
+    if scene is None:
+        raise RuntimeError("An active scene is required for import script commands")
+    fileName = bfu_export_nomenclature_props.get_file_import_sequencer_script_name(scene)
+    absdirpath = Path(bpy.path.abspath(bfu_export_nomenclature_props.get_export_other_file_path(scene))).resolve()
     fullpath = absdirpath / fileName
 
     return 'py "'+str(fullpath)+'"'
