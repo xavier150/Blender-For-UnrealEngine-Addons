@@ -7,12 +7,33 @@
 #  https://github.com/xavier150/Blender-For-UnrealEngine-Addons
 # ----------------------------------------------
 
-from typing import TYPE_CHECKING, List
+from enum import Enum
+from typing import TYPE_CHECKING, List, Tuple
 
 import bpy
 
 from .. import bbpl
 from .. import bfu_debug_settings
+
+
+class BFU_ModularSkeletalPartsTargetTypeEnum(str, Enum):
+    OBJECT = "OBJECT"
+    COLLECTION = "COLLECTION"
+
+    @staticmethod
+    def default() -> "BFU_ModularSkeletalPartsTargetTypeEnum":
+        return BFU_ModularSkeletalPartsTargetTypeEnum.OBJECT
+
+
+def get_target_type_enum_property_list() -> List[Tuple[str, str, str, int]]:
+    return [
+        (BFU_ModularSkeletalPartsTargetTypeEnum.OBJECT.value, "Object", "Use an Object as the target", 0),
+        (BFU_ModularSkeletalPartsTargetTypeEnum.COLLECTION.value, "Collection", "Use a Collection as the target", 1),
+    ]
+
+
+def get_target_type_enum_property_default() -> str:
+    return BFU_ModularSkeletalPartsTargetTypeEnum.default().value
 
 
 BBPL_UI_TemplateItem = bbpl.blender_layout.layout_template_list.types.create_template_item_class()
@@ -35,14 +56,11 @@ class BFU_UI_ModularSkeletalSpecifiedPartsTargetItem(BBPL_UI_TemplateItem): # It
             options=set(),
             )
 
-        target_type: bpy.props.EnumProperty(
+        target_type: bpy.props.EnumProperty(  # type: ignore
             name="Target Type",
             description="Choose the type of target (Object or Collection)",
-            items=[
-                ('OBJECT', 'Object', 'Use an Object as the target'),
-                ('COLLECTION', 'Collection', 'Use a Collection as the target'),
-            ],
-            default='OBJECT',
+            items=get_target_type_enum_property_list(),
+            default=get_target_type_enum_property_default(),
             options=set(),
         )
 

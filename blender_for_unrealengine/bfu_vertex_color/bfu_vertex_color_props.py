@@ -51,22 +51,19 @@ class BFU_VertexColorImportOptionEnum(str, Enum):
         # Fallback for old scenes/transient states with empty or invalid value.
         return cls.default()
     
-def get_vertex_color_import_option_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
+def get_vertex_color_import_option_enum_property_list() -> List[Tuple[str, str, str, int]]:
     return [
         (BFU_VertexColorImportOptionEnum.IGNORE.value,
             "Ignore",
             "Ignore vertex colors, and keep the existing mesh vertex colors.",
-            "OUTLINER_OB_FONT",
             1),
         (BFU_VertexColorImportOptionEnum.OVERRIDE.value,
             "Override",
             "Override all vertex colors with the specified color.",
-            "OUTLINER_OB_FONT",
             2),
         (BFU_VertexColorImportOptionEnum.REPLACE.value,
             "Replace",
             "Import the static mesh using the target vertex colors.",
-            "OUTLINER_OB_FONT",
             0),
         ]
 
@@ -114,6 +111,27 @@ def get_vertex_color_to_use_enum_property_list() -> List[Tuple[str, str, str, st
 
 def get_default_vertex_color_to_use() -> str:
     return BFU_VertexColorToUseEnum.default().value
+
+
+class BFU_VertexColorTypeEnum(str, Enum):
+    SRGB = "SRGB"
+    LINEAR = "LINEAR"
+
+    @staticmethod
+    def default() -> "BFU_VertexColorTypeEnum":
+        return BFU_VertexColorTypeEnum.SRGB
+
+
+def get_vertex_color_type_enum_property_list() -> List[Tuple[str, str, str, int]]:
+    return [
+        (BFU_VertexColorTypeEnum.SRGB.value, "sRGB", "Export colors in sRGB color space.", 0),
+        (BFU_VertexColorTypeEnum.LINEAR.value, "Linear", "Export colors in linear color space.", 1),
+    ]
+
+
+def get_vertex_color_type_enum_property_default() -> str:
+    return BFU_VertexColorTypeEnum.default().value
+
 
 def get_preset_values() -> List[str]:
     preset_values = [
@@ -178,15 +196,8 @@ def register():
         # https://docs.unrealengine.com/en-US/PythonAPI/class/VertexColorImportOption.html
         # C++ API
         # https://docs.unrealengine.com/en-US/API/Editor/UnrealEd/Factories/EVertexColorImportOption__Type/index.html
-        items=[
-            ("IGNORE", "Ignore",
-                "Ignore vertex colors, and keep the existing mesh vertex colors.", 1),
-            ("OVERRIDE", "Override",
-                "Override all vertex colors with the specified color.", 2),
-            ("REPLACE", "Replace",
-                "Import the static mesh using the target vertex colors.", 0)
-            ],
-        default="REPLACE"
+        items=get_vertex_color_import_option_enum_property_list(),
+        default=get_default_vertex_color_import_option(),
         )
 
     bpy.types.Object.bfu_vertex_color_override_color = bpy.props.FloatVectorProperty(  # type: ignore[attr-defined]
@@ -220,11 +231,8 @@ def register():
         name="Vertex Color to use",
         description="Target color space",
         override={'LIBRARY_OVERRIDABLE'},
-        items=[
-            ("SRGB", "sRGB", "Export colors in sRGB color space.", 0),
-            ("LINEAR", "Linear", "Export colors in linear color space.", 1)
-            ],
-        default="SRGB"
+        items=get_vertex_color_type_enum_property_list(),
+        default=get_vertex_color_type_enum_property_default(),
         )
 
 

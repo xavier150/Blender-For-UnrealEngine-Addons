@@ -8,22 +8,102 @@
 # ----------------------------------------------
 
 import webbrowser
-from typing import TYPE_CHECKING, Tuple, Any, Set
+from enum import Enum
+from typing import TYPE_CHECKING, List, Tuple, Any, Set
 
 import bpy
 
 from .bbpl.blender_layout import layout_doc_button
 
-_FBX_GLTF_ITEMS = [
-    ("standard_gltf", "Blender Standard (glTF 2.0)", "Standard glTF 2.0.", "OUTLINER_OB_GROUP_INSTANCE", 3),
-    ("standard_fbx", "Blender Standard (FBX)", "Standard FBX I/O.", "OUTLINER_OB_GROUP_INSTANCE", 2),
-]
-_ADDITIONAL_DATA_ITEMS = [
-    ("additional_data_only", "Additional Data Only", "Export only additional data.", "OUTLINER_OB_GROUP_INSTANCE", 1),
-] + _FBX_GLTF_ITEMS
-_ALEMBIC_ITEMS = [
-    ("standard_alembic", "Blender Standard (Alembic)", "Standard Alembic.", "OUTLINER_OB_FONT", 1),
-]
+
+class BFU_PreferredExportProcedureEnum(str, Enum):
+    STANDARD_GLTF = "standard_gltf"
+    STANDARD_FBX = "standard_fbx"
+    ADDITIONAL_DATA_ONLY = "additional_data_only"
+    STANDARD_ALEMBIC = "standard_alembic"
+
+    @staticmethod
+    def default() -> "BFU_PreferredExportProcedureEnum":
+        return BFU_PreferredExportProcedureEnum.STANDARD_GLTF
+
+
+def get_preferred_mesh_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
+    return [
+        (BFU_PreferredExportProcedureEnum.STANDARD_GLTF.value, "Blender Standard (glTF 2.0)", "Standard glTF 2.0.", "OUTLINER_OB_GROUP_INSTANCE", 3),
+        (BFU_PreferredExportProcedureEnum.STANDARD_FBX.value, "Blender Standard (FBX)", "Standard FBX I/O.", "OUTLINER_OB_GROUP_INSTANCE", 2),
+    ]
+
+
+def get_preferred_mesh_export_procedure_enum_property_default() -> str:
+    return BFU_PreferredExportProcedureEnum.default().value
+
+
+def get_preferred_additional_data_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
+    return [
+        (BFU_PreferredExportProcedureEnum.ADDITIONAL_DATA_ONLY.value, "Additional Data Only", "Export only additional data.", "OUTLINER_OB_GROUP_INSTANCE", 1),
+    ] + get_preferred_mesh_export_procedure_enum_property_list()
+
+
+def get_preferred_additional_data_export_procedure_enum_property_default() -> str:
+    return BFU_PreferredExportProcedureEnum.ADDITIONAL_DATA_ONLY.value
+
+
+def get_preferred_alembic_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
+    return [
+        (BFU_PreferredExportProcedureEnum.STANDARD_ALEMBIC.value, "Blender Standard (Alembic)", "Standard Alembic.", "OUTLINER_OB_FONT", 1),
+    ]
+
+
+def get_preferred_alembic_export_procedure_enum_property_default() -> str:
+    return BFU_PreferredExportProcedureEnum.STANDARD_ALEMBIC.value
+
+
+class BFU_RescaleAtExportEnum(str, Enum):
+    AUTO = "auto"
+    CUSTOM_RESCALE = "custom_rescale"
+    DONT_RESCALE = "dont_rescale"
+
+    @staticmethod
+    def default() -> "BFU_RescaleAtExportEnum":
+        return BFU_RescaleAtExportEnum.AUTO
+
+
+def get_rescale_full_rig_at_export_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
+    return [
+        (BFU_RescaleAtExportEnum.AUTO.value,
+            bpy.app.translations.pgettext("Auto", "interface.rescale_full_rig_at_export_auto_name"),
+            bpy.app.translations.pgettext("Rescale only if the the Unit Scale is not = to 0.01", "tooltips.rescale_full_rig_at_export_auto_desc"),
+            "SHADERFX", 1),
+        (BFU_RescaleAtExportEnum.CUSTOM_RESCALE.value,
+            bpy.app.translations.pgettext("Custom Rescale", "interface.rescale_full_rig_at_export_custom_rescale_name"),
+            bpy.app.translations.pgettext("You can choose how rescale the rig at the export", "tooltips.rescale_full_rig_at_export_custom_rescale_desc"),
+            "MODIFIER", 2),
+        (BFU_RescaleAtExportEnum.DONT_RESCALE.value,
+            bpy.app.translations.pgettext("Dont Rescale", "interface.rescale_full_rig_at_export_dont_rescale_name"),
+            bpy.app.translations.pgettext("Will not rescale the rig", "tooltips.rescale_full_rig_at_export_dont_rescale_desc"),
+            "CANCEL", 3),
+    ]
+
+
+def get_rescale_sockets_at_export_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
+    return [
+        (BFU_RescaleAtExportEnum.AUTO.value,
+            bpy.app.translations.pgettext("Auto", "interface.rescale_sockets_at_export_auto_name"),
+            bpy.app.translations.pgettext("Rescale only if the the Unit Scale is not = to 0.01.", "tooltips.rescale_sockets_at_export_auto_desc"),
+            "SHADERFX", 1),
+        (BFU_RescaleAtExportEnum.CUSTOM_RESCALE.value,
+            bpy.app.translations.pgettext("Custom Rescale", "interface.rescale_sockets_at_export_custom_rescale_name"),
+            bpy.app.translations.pgettext("You can choose how rescale the sockets at the export.", "tooltips.rescale_sockets_at_export_custom_rescale_desc"),
+            "MODIFIER", 2),
+        (BFU_RescaleAtExportEnum.DONT_RESCALE.value,
+            bpy.app.translations.pgettext("Dont Rescale", "interface.rescale_sockets_at_export_dont_rescale_name"),
+            bpy.app.translations.pgettext("Will not rescale the sockets. AUTO: 1 ([New scale} = 100 / [Unit scale]", "tooltips.rescale_sockets_at_export_dont_rescale_desc"),
+            "CANCEL", 3),
+    ]
+
+
+def get_rescale_at_export_enum_property_default() -> str:
+    return BFU_RescaleAtExportEnum.default().value
 
 class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
     # this must match the addon name, use '__package__'
@@ -32,31 +112,38 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
 
     preferred_static_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Static Mesh", description="Preferred export procedure for static meshes.",
-        items=_FBX_GLTF_ITEMS, default="standard_gltf",
+        items=get_preferred_mesh_export_procedure_enum_property_list(),
+        default=get_preferred_mesh_export_procedure_enum_property_default(),
         )
     preferred_collection_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Static Mesh Collection", description="Preferred export procedure for static mesh collections.",
-        items=_FBX_GLTF_ITEMS, default="standard_gltf",
+        items=get_preferred_mesh_export_procedure_enum_property_list(),
+        default=get_preferred_mesh_export_procedure_enum_property_default(),
         )
     preferred_skeleton_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Skeletal Mesh and Animation", description="Preferred export procedure for skeletal meshes and their animations.",
-        items=_FBX_GLTF_ITEMS, default="standard_gltf",
+        items=get_preferred_mesh_export_procedure_enum_property_list(),
+        default=get_preferred_mesh_export_procedure_enum_property_default(),
         )
     preferred_camera_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Camera", description="Preferred export procedure for cameras.",
-        items=_ADDITIONAL_DATA_ITEMS, default="additional_data_only",
+        items=get_preferred_additional_data_export_procedure_enum_property_list(),
+        default=get_preferred_additional_data_export_procedure_enum_property_default(),
         )
     preferred_spline_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Spline", description="Preferred export procedure for splines.",
-        items=_ADDITIONAL_DATA_ITEMS, default="additional_data_only",
+        items=get_preferred_additional_data_export_procedure_enum_property_list(),
+        default=get_preferred_additional_data_export_procedure_enum_property_default(),
         )
     preferred_alembic_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Alembic Animation", description="Preferred export procedure for Alembic animations.",
-        items=_ALEMBIC_ITEMS, default="standard_alembic",
+        items=get_preferred_alembic_export_procedure_enum_property_list(),
+        default=get_preferred_alembic_export_procedure_enum_property_default(),
         )
     preferred_groom_export_procedure: bpy.props.EnumProperty(  # type: ignore
         name="Groom", description="Preferred export procedure for grooms.",
-        items=_ALEMBIC_ITEMS, default="standard_alembic",
+        items=get_preferred_alembic_export_procedure_enum_property_list(),
+        default=get_preferred_alembic_export_procedure_enum_property_default(),
         )
 
     bake_armature_animations: bpy.props.BoolProperty(  # type: ignore
@@ -80,23 +167,8 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
     rescale_full_rig_at_export: bpy.props.EnumProperty(  # type: ignore
         name=bpy.app.translations.pgettext("Rescale exported rig", "interface.rescale_full_rig_at_export_name"),
         description=bpy.app.translations.pgettext("This will rescale the full rig at the export with the all constraints.", "tooltips.rescale_full_rig_at_export_desc"),
-        items=[
-            ("auto",
-                bpy.app.translations.pgettext("Auto", "interface.rescale_full_rig_at_export_auto_name"),
-                bpy.app.translations.pgettext("Rescale only if the the Unit Scale is not = to 0.01", "tooltips.rescale_full_rig_at_export_auto_desc"),
-                "SHADERFX",
-                1),
-            ("custom_rescale",
-                bpy.app.translations.pgettext("Custom Rescale", "interface.rescale_full_rig_at_export_custom_rescale_name"),
-                bpy.app.translations.pgettext("You can choose how rescale the rig at the export", "tooltips.rescale_full_rig_at_export_custom_rescale_desc"),
-                "MODIFIER",
-                2),
-            ("dont_rescale",
-                bpy.app.translations.pgettext("Dont Rescale", "interface.rescale_full_rig_at_export_dont_rescale_name"),
-                bpy.app.translations.pgettext("Will not rescale the rig", "tooltips.rescale_full_rig_at_export_dont_rescale_desc"),
-                "CANCEL",
-                3)
-            ]
+        items=get_rescale_full_rig_at_export_enum_property_list(),
+        default=get_rescale_at_export_enum_property_default(),
         )
 
     new_rig_scale: bpy.props.FloatProperty(  # type: ignore
@@ -114,23 +186,8 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
     rescale_sockets_at_export: bpy.props.EnumProperty(  # type: ignore
         name=bpy.app.translations.pgettext("Rescale exported sockets", "interface.rescale_sockets_at_export_name"),
         description=bpy.app.translations.pgettext("This will rescale the all sockets at the export.", "tooltips.rescale_sockets_at_export_desc"),
-        items=[
-            ("auto",
-                bpy.app.translations.pgettext("Auto", "interface.rescale_sockets_at_export_auto_name"),
-                bpy.app.translations.pgettext("Rescale only if the the Unit Scale is not = to 0.01.", "tooltips.rescale_sockets_at_export_auto_desc"),
-                "SHADERFX",
-                1),
-            ("custom_rescale",
-                bpy.app.translations.pgettext("Custom Rescale", "interface.rescale_sockets_at_export_custom_rescale_name"),
-                bpy.app.translations.pgettext("You can choose how rescale the sockets at the export.", "tooltips.rescale_sockets_at_export_custom_rescale_desc"),
-                "MODIFIER",
-                2),
-            ("dont_rescale",
-                bpy.app.translations.pgettext("Dont Rescale", "interface.rescale_sockets_at_export_dont_rescale_name"),
-                bpy.app.translations.pgettext("Will not rescale the sockets. AUTO: 1 ([New scale} = 100 / [Unit scale]", "tooltips.rescale_sockets_at_export_dont_rescale_desc"),
-                "CANCEL",
-                3)
-            ]
+        items=get_rescale_sockets_at_export_enum_property_list(),
+        default=get_rescale_at_export_enum_property_default(),
         )
 
     static_sockets_imported_size: bpy.props.FloatProperty(  # type: ignore

@@ -7,7 +7,8 @@
 #  https://github.com/xavier150/Blender-For-UnrealEngine-Addons
 # ----------------------------------------------
 
-from typing import List
+from enum import Enum
+from typing import List, Tuple
 
 import bpy
 import mathutils
@@ -16,6 +17,30 @@ from .. import bbpl
 
 if hasattr(__builtins__, 'Literal'):
     from typing import Literal
+
+
+class BFU_FBXAxisEnum(str, Enum):
+    X = "X"
+    Y = "Y"
+    Z = "Z"
+    NEGATIVE_X = "-X"
+    NEGATIVE_Y = "-Y"
+    NEGATIVE_Z = "-Z"
+
+
+def get_fbx_axis_enum_property_list(label_suffix: str = "") -> List[Tuple[str, str, str, int]]:
+    return [
+        (BFU_FBXAxisEnum.X.value, "X" + label_suffix, "", 0),
+        (BFU_FBXAxisEnum.Y.value, "Y" + label_suffix, "", 1),
+        (BFU_FBXAxisEnum.Z.value, "Z" + label_suffix, "", 2),
+        (BFU_FBXAxisEnum.NEGATIVE_X.value, "-X" + label_suffix, "", 3),
+        (BFU_FBXAxisEnum.NEGATIVE_Y.value, "-Y" + label_suffix, "", 4),
+        (BFU_FBXAxisEnum.NEGATIVE_Z.value, "-Z" + label_suffix, "", 5),
+    ]
+
+
+def get_fbx_axis_enum_property_default(axis: BFU_FBXAxisEnum) -> str:
+    return axis.value
 
 
 def get_preset_values() -> List[str]:
@@ -153,57 +178,29 @@ def register():
     bpy.types.Object.bfu_fbx_export_axis_forward = bpy.props.EnumProperty(  # type: ignore[attr-defined]
         name="Axis Forward",
         override={'LIBRARY_OVERRIDABLE'},
-        items=[
-            ('X', "X Forward", ""),
-            ('Y', "Y Forward", ""),
-            ('Z', "Z Forward", ""),
-            ('-X', "-X Forward", ""),
-            ('-Y', "-Y Forward", ""),
-            ('-Z', "-Z Forward", ""),
-            ],
-        default='-Z',
+        items=get_fbx_axis_enum_property_list(" Forward"),
+        default=get_fbx_axis_enum_property_default(BFU_FBXAxisEnum.NEGATIVE_Z),
         )
 
     bpy.types.Object.bfu_fbx_export_axis_up = bpy.props.EnumProperty(  # type: ignore[attr-defined]
         name="Axis Up",
         override={'LIBRARY_OVERRIDABLE'},
-        items=[
-            ('X', "X Up", ""),
-            ('Y', "Y Up", ""),
-            ('Z', "Z Up", ""),
-            ('-X', "-X Up", ""),
-            ('-Y', "-Y Up", ""),
-            ('-Z', "-Z Up", ""),
-            ],
-        default='Y',
+        items=get_fbx_axis_enum_property_list(" Up"),
+        default=get_fbx_axis_enum_property_default(BFU_FBXAxisEnum.Y),
         )
 
     bpy.types.Object.bfu_fbx_export_primary_bone_axis = bpy.props.EnumProperty(  # type: ignore[attr-defined]
         name="Primary Axis Bone",
         override={'LIBRARY_OVERRIDABLE'},
-        items=[
-            ('X', "X", ""),
-            ('Y', "Y", ""),
-            ('Z', "Z", ""),
-            ('-X', "-X", ""),
-            ('-Y', "-Y", ""),
-            ('-Z', "-Z", ""),
-            ],
-        default='Y',
+        items=get_fbx_axis_enum_property_list(),
+        default=get_fbx_axis_enum_property_default(BFU_FBXAxisEnum.Y),
         )
 
     bpy.types.Object.bfu_fbx_export_secondary_bone_axis = bpy.props.EnumProperty(  # type: ignore[attr-defined]
         name="Secondary Axis Bone",
         override={'LIBRARY_OVERRIDABLE'},
-        items=[
-            ('X', "X", ""),
-            ('Y', "Y", ""),
-            ('Z', "Z", ""),
-            ('-X', "-X", ""),
-            ('-Y', "-Y", ""),
-            ('-Z', "-Z", ""),
-            ],
-        default='X',
+        items=get_fbx_axis_enum_property_list(),
+        default=get_fbx_axis_enum_property_default(BFU_FBXAxisEnum.X),
         )
 
     bpy.types.Object.bfu_export_with_meta_data = bpy.props.BoolProperty(  # type: ignore[attr-defined]

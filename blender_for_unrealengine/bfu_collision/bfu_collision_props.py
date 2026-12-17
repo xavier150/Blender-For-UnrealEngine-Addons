@@ -8,11 +8,60 @@
 # ----------------------------------------------
 
 
-from typing import List
+from enum import Enum
+from typing import List, Tuple
 
 import bpy
 
 from .. import bbpl
+
+
+class BFU_CollisionTraceFlagEnum(str, Enum):
+    USE_DEFAULT = "CTF_UseDefault"
+    USE_SIMPLE_AND_COMPLEX = "CTF_UseSimpleAndComplex"
+    USE_SIMPLE_AS_COMPLEX = "CTF_UseSimpleAsComplex"
+    USE_COMPLEX_AS_SIMPLE = "CTF_UseComplexAsSimple"
+
+    @staticmethod
+    def default() -> "BFU_CollisionTraceFlagEnum":
+        return BFU_CollisionTraceFlagEnum.USE_DEFAULT
+
+
+def get_collision_trace_flag_enum_property_list() -> List[Tuple[str, str, str, int]]:
+    return [
+        (BFU_CollisionTraceFlagEnum.USE_DEFAULT.value,
+            "Project Default",
+            "Create only complex shapes (per poly)." +
+            " Use complex shapes for all scene queries" +
+            " and collision tests." +
+            " Can be used in simulation for" +
+            " static shapes only" +
+            " (i.e can be collided against but not moved" +
+            " through forces or velocity.",
+            1),
+        (BFU_CollisionTraceFlagEnum.USE_SIMPLE_AND_COMPLEX.value,
+            "Use Simple And Complex",
+            "Use project physics settings (DefaultShapeComplexity)",
+            2),
+        (BFU_CollisionTraceFlagEnum.USE_SIMPLE_AS_COMPLEX.value,
+            "Use Simple as Complex",
+            "Create both simple and complex shapes." +
+            " Simple shapes are used for regular scene queries" +
+            " and collision tests. Complex shape (per poly)" +
+            " is used for complex scene queries.",
+            3),
+        (BFU_CollisionTraceFlagEnum.USE_COMPLEX_AS_SIMPLE.value,
+            "Use Complex as Simple",
+            "Create only simple shapes." +
+            " Use simple shapes for all scene" +
+            " queries and collision tests.",
+            4),
+    ]
+
+
+def get_collision_trace_flag_enum_property_default() -> str:
+    return BFU_CollisionTraceFlagEnum.default().value
+
 
 def get_preset_values() -> List[str]:
     preset_values = [
@@ -115,35 +164,8 @@ def register():
         # https://docs.unrealengine.com/en-US/PythonAPI/class/CollisionTraceFlag.html
         # C++ API
         # https://api.unrealengine.com/INT/API/Runtime/Engine/PhysicsEngine/ECollisionTraceFlag/index.html
-        items=[
-            ("CTF_UseDefault",
-                "Project Default",
-                "Create only complex shapes (per poly)." +
-                " Use complex shapes for all scene queries" +
-                " and collision tests." +
-                " Can be used in simulation for" +
-                " static shapes only" +
-                " (i.e can be collided against but not moved" +
-                " through forces or velocity.",
-                1),
-            ("CTF_UseSimpleAndComplex",
-                "Use Simple And Complex",
-                "Use project physics settings (DefaultShapeComplexity)",
-                2),
-            ("CTF_UseSimpleAsComplex",
-                "Use Simple as Complex",
-                "Create both simple and complex shapes." +
-                " Simple shapes are used for regular scene queries" +
-                " and collision tests. Complex shape (per poly)" +
-                " is used for complex scene queries.",
-                3),
-            ("CTF_UseComplexAsSimple",
-                "Use Complex as Simple",
-                "Create only simple shapes." +
-                " Use simple shapes for all scene" +
-                " queries and collision tests.",
-                4)
-            ]
+        items=get_collision_trace_flag_enum_property_list(),
+        default=get_collision_trace_flag_enum_property_default(),
         )
 
     bpy.types.Object.bfu_enable_skeletal_mesh_per_poly_collision = bpy.props.BoolProperty( # type: ignore
