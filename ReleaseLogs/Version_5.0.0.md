@@ -6,3 +6,5 @@ This version supports Unreal Engine 5.0 through 5.9 and no longer supports Unrea
 The standard FBX and glTF formats replace the custom FBX format. glTF is the default export format wherever it is available; FBX remains the default otherwise. Alembic remains available for supported workflows.
 
 ### Version 5.0.0
+- Removed: Custom FBX format
+    (Now replaced by Blender's standard FBX exporter)

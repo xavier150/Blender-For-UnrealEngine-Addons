@@ -7,7 +7,8 @@
 #  https://github.com/xavier150/Blender-For-UnrealEngine-Addons
 # ----------------------------------------------
 
-from typing import Any
+from functools import partial
+from typing import Any, Dict, Union
 
 import bpy
 from bpy.app.handlers import persistent
@@ -16,20 +17,28 @@ from . import bbpl
 from .bbpl.backward_compatibility.data_variable_updater import enum_callback
 from .bbpl.backward_compatibility.data_variable_updater import object_pointer_callback
 
+EXPORT_PROCEDURE_MAPPING: Dict[Union[int, str], str] = {
+    1: "standard_fbx",
+    "custom_fbx_export": "standard_fbx",
+}
+
 def update_old_variables(print_log: bool = False) -> None:
     print("Updating old bfu variables...")
 
     bfu_addon_updater = bbpl.backward_compatibility.data_variable_updater.DataVariableUpdater()
     bfu_addon_updater.print_log = print_log
+    export_procedure_callback = partial(enum_callback, value_mapping=EXPORT_PROCEDURE_MAPPING)
 
     for obj in bpy.data.objects:
+        bfu_addon_updater.update_enum_value(obj, "bfu_static_export_procedure", EXPORT_PROCEDURE_MAPPING)
+        bfu_addon_updater.update_enum_value(obj, "bfu_skeleton_export_procedure", EXPORT_PROCEDURE_MAPPING)
         bfu_addon_updater.update_data_variable(obj, ["bfu_skeleton_search_mode"], "bfu_engine_ref_skeleton_search_mode", enum_callback)
         bfu_addon_updater.update_data_variable(obj, ["bfu_target_skeleton_custom_path"], "bfu_engine_ref_skeleton_custom_path")
         bfu_addon_updater.update_data_variable(obj, ["bfu_target_skeleton_custom_name"], "bfu_engine_ref_skeleton_custom_name")
         bfu_addon_updater.update_data_variable(obj, ["bfu_target_skeleton_custom_ref"], "bfu_engine_ref_skeleton_custom_ref")
 
         bfu_addon_updater.update_data_variable(obj, ["exportWithMetaData"], "bfu_export_with_meta_data")
-        bfu_addon_updater.update_data_variable(obj, ["bfu_export_procedure"], "bfu_skeleton_export_procedure", enum_callback)
+        bfu_addon_updater.update_data_variable(obj, ["bfu_export_procedure"], "bfu_skeleton_export_procedure", export_procedure_callback)
         bfu_addon_updater.update_data_variable(obj, ["ExportEnum"], "bfu_export_type", enum_callback)
         bfu_addon_updater.update_data_variable(obj, ["exportFolderName"], "bfu_export_folder_name")
         bfu_addon_updater.update_data_variable(obj, ["ExportAsLod"], "bfu_export_as_lod_mesh")
@@ -97,8 +106,9 @@ def update_old_variables(print_log: bool = False) -> None:
         bfu_addon_updater.update_data_variable(obj, ["bfu_socket_custom_Name"], "bfu_socket_custom_name")
 
     for col in bpy.data.collections:
+        bfu_addon_updater.update_enum_value(col, "bfu_static_collection_export_procedure", EXPORT_PROCEDURE_MAPPING)
         bfu_addon_updater.update_data_variable(col, ["exportFolderName"], "bfu_export_folder_name")
-        bfu_addon_updater.update_data_variable(col, ["bfu_collection_export_procedure"], "bfu_static_collection_export_procedure")
+        bfu_addon_updater.update_data_variable(col, ["bfu_collection_export_procedure"], "bfu_static_collection_export_procedure", export_procedure_callback)
         
     for scene in bpy.data.scenes:
         bfu_addon_updater.update_data_variable(scene, ["static_mesh_prefix_export_name"], "bfu_static_mesh_prefix_export_name")
