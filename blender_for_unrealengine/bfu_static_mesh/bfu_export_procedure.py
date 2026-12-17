@@ -15,15 +15,13 @@ import bpy
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 
 class BFU_StaticExportProcedure(Enum):
+    AUTO = "auto"
     STANDARD_FBX = "standard_fbx"
     STANDARD_GLTF = "standard_gltf"
 
     @staticmethod
     def default() -> "BFU_StaticExportProcedure":
-        # For the momment FBX is the default export procedure.
-        # But in the future I will change on glTF when fully stable and supported by Unreal Engine.
-        # glTF is more modern and open than FBX.
-        return BFU_StaticExportProcedure.STANDARD_FBX
+        return BFU_StaticExportProcedure.AUTO
     
     def is_fbx(self) -> bool:
         return self.value == BFU_StaticExportProcedure.STANDARD_FBX.value
@@ -32,30 +30,36 @@ class BFU_StaticExportProcedure(Enum):
         return self.value == BFU_StaticExportProcedure.STANDARD_GLTF.value
 
 def get_blender_default() -> str:
-    return BFU_StaticExportProcedure.STANDARD_FBX.value
+    return BFU_StaticExportProcedure.default().value
 
 def get_blender_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
         # Index 1 is reserved for the deprecated custom_fbx_export.
-        (BFU_StaticExportProcedure.STANDARD_FBX.value,
-            "Blender Standard (FBX)",
-            "Standard fbx I/O.",
-            "OUTLINER_OB_GROUP_INSTANCE",
-            2),
+        (BFU_StaticExportProcedure.AUTO.value,
+            "Auto", "Use the preferred export procedure from the add-on preferences.",
+            "PREFERENCES", 4),
         (BFU_StaticExportProcedure.STANDARD_GLTF.value,
             "Blender Standard (glTF 2.0)",
             "Standard glTF 2.0.",
             "OUTLINER_OB_GROUP_INSTANCE",
             3),
+        (BFU_StaticExportProcedure.STANDARD_FBX.value,
+            "Blender Standard (FBX)",
+            "Standard fbx I/O.",
+            "OUTLINER_OB_GROUP_INSTANCE",
+            2),
         ]
 
 def get_object_export_procedure(obj: bpy.types.Object) -> BFU_StaticExportProcedure:
+    value = obj.bfu_static_export_procedure  # type: ignore
+    if value == BFU_StaticExportProcedure.AUTO.value:
+        from .. import bfu_addon_prefs
+        value = bfu_addon_prefs.get_addon_preferences().preferred_static_export_procedure
     for procedure in BFU_StaticExportProcedure:
-        if obj.bfu_static_export_procedure == procedure.value:  # type: ignore
+        if value == procedure.value and procedure != BFU_StaticExportProcedure.AUTO:
             return procedure
 
-    print(f"Warning: Object {obj.name} has unknown export procedure '{obj.bfu_static_export_procedure}'. Falling back to default export procedure...")  # type: ignore
-    return BFU_StaticExportProcedure.default()
+    raise ValueError(f"Object {obj.name} has unknown static export procedure {value!r}")
 
 def get_obj_export_file_type(obj: bpy.types.Object) -> BFU_FileTypeEnum:
     return get_export_file_type(get_object_export_procedure(obj))
@@ -65,6 +69,7 @@ def get_export_file_type(procedure: BFU_StaticExportProcedure) -> BFU_FileTypeEn
         return BFU_FileTypeEnum.FBX
     elif procedure == BFU_StaticExportProcedure.STANDARD_GLTF:
         return BFU_FileTypeEnum.GLTF
+    raise ValueError(f"Static export procedure {procedure.value!r} must be resolved before use")
 
 def get_obj_static_fbx_procedure_preset(obj: bpy.types.Object) -> Dict[str, Union[bool, str]]:
     return get_static_fbx_procedure_preset(get_object_export_procedure(obj))

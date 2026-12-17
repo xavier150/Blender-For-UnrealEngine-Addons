@@ -15,13 +15,14 @@ import bpy
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 
 class BFU_CameraExportProcedure(str, Enum):
+    AUTO = "auto"
     ADITIONAL_DATA_ONLY = "additional_data_only"
     STANDARD_FBX = "standard_fbx"
     STANDARD_GLTF = "standard_gltf"
 
     @staticmethod
     def default() -> "BFU_CameraExportProcedure":
-        return BFU_CameraExportProcedure.ADITIONAL_DATA_ONLY
+        return BFU_CameraExportProcedure.AUTO
 
     @classmethod
     def _missing_(cls, value: object) -> "BFU_CameraExportProcedure":
@@ -30,21 +31,24 @@ class BFU_CameraExportProcedure(str, Enum):
 
 def get_camera_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
+        (BFU_CameraExportProcedure.AUTO.value,
+            "Auto", "Use the preferred export procedure from the add-on preferences.",
+            "PREFERENCES", 3),
         (BFU_CameraExportProcedure.ADITIONAL_DATA_ONLY.value,
             "Additional Data Only",
             "Export only additional data for camera.",
             "OUTLINER_OB_GROUP_INSTANCE",
             0),
-        (BFU_CameraExportProcedure.STANDARD_FBX.value,
-            "Blender Standard (FBX)",
-            "Standard fbx I/O.",
-            "OUTLINER_OB_GROUP_INSTANCE",
-            1),
         (BFU_CameraExportProcedure.STANDARD_GLTF.value,
             "Blender Standard (glTF 2.0)",
             "Standard glTF 2.0.",
             "OUTLINER_OB_GROUP_INSTANCE",
             2),
+        (BFU_CameraExportProcedure.STANDARD_FBX.value,
+            "Blender Standard (FBX)",
+            "Standard fbx I/O.",
+            "OUTLINER_OB_GROUP_INSTANCE",
+            1),
         ]
 
 def get_default_camera_export_procedure() -> str:
@@ -66,12 +70,15 @@ def get_object_export_additional_data_only(obj: bpy.types.Object) -> bool:
 
 
 def get_object_export_procedure(obj: bpy.types.Object) -> BFU_CameraExportProcedure:
+    value = getattr(obj, "bfu_camera_export_procedure", None)
+    if value == BFU_CameraExportProcedure.AUTO.value:
+        from .. import bfu_addon_prefs
+        value = bfu_addon_prefs.get_addon_preferences().preferred_camera_export_procedure
     for procedure in BFU_CameraExportProcedure:
-        if getattr(obj, "bfu_camera_export_procedure", None) == procedure.value:
+        if value == procedure.value and procedure != BFU_CameraExportProcedure.AUTO:
             return procedure
 
-    print(f"Warning: Object {obj.name} has unknown export procedure '{obj.bfu_camera_export_procedure}'. Falling back to default export procedure...")  # type: ignore
-    return BFU_CameraExportProcedure.default()
+    raise ValueError(f"Object {obj.name} has unknown camera export procedure {value!r}")
 
 def get_camera_procedure_preset(procedure: BFU_CameraExportProcedure) -> Dict[str, Union[str, bool]]:
     preset: Dict[str, Union[str, bool]] = {}

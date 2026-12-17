@@ -14,10 +14,50 @@ import bpy
 
 from .bbpl.blender_layout import layout_doc_button
 
+_FBX_GLTF_ITEMS = [
+    ("standard_gltf", "Blender Standard (glTF 2.0)", "Standard glTF 2.0.", "OUTLINER_OB_GROUP_INSTANCE", 3),
+    ("standard_fbx", "Blender Standard (FBX)", "Standard FBX I/O.", "OUTLINER_OB_GROUP_INSTANCE", 2),
+]
+_ADDITIONAL_DATA_ITEMS = [
+    ("additional_data_only", "Additional Data Only", "Export only additional data.", "OUTLINER_OB_GROUP_INSTANCE", 1),
+] + _FBX_GLTF_ITEMS
+_ALEMBIC_ITEMS = [
+    ("standard_alembic", "Blender Standard (Alembic)", "Standard Alembic.", "OUTLINER_OB_FONT", 1),
+]
+
 class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
     # this must match the addon name, use '__package__'
     # when defining this in a submodule of a python package.
     bl_idname = __package__  # type: ignore
+
+    preferred_static_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Static Mesh", description="Preferred export procedure for static meshes.",
+        items=_FBX_GLTF_ITEMS, default="standard_gltf",
+        )
+    preferred_collection_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Static Mesh Collection", description="Preferred export procedure for static mesh collections.",
+        items=_FBX_GLTF_ITEMS, default="standard_gltf",
+        )
+    preferred_skeleton_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Skeletal Mesh and Animation", description="Preferred export procedure for skeletal meshes and their animations.",
+        items=_FBX_GLTF_ITEMS, default="standard_gltf",
+        )
+    preferred_camera_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Camera", description="Preferred export procedure for cameras.",
+        items=_ADDITIONAL_DATA_ITEMS, default="additional_data_only",
+        )
+    preferred_spline_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Spline", description="Preferred export procedure for splines.",
+        items=_ADDITIONAL_DATA_ITEMS, default="additional_data_only",
+        )
+    preferred_alembic_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Alembic Animation", description="Preferred export procedure for Alembic animations.",
+        items=_ALEMBIC_ITEMS, default="standard_alembic",
+        )
+    preferred_groom_export_procedure: bpy.props.EnumProperty(  # type: ignore
+        name="Groom", description="Preferred export procedure for grooms.",
+        items=_ALEMBIC_ITEMS, default="standard_alembic",
+        )
 
     bake_armature_animations: bpy.props.BoolProperty(  # type: ignore
         name=bpy.app.translations.pgettext("Bake Armature animation", "interface.bake_armature_action_name"),
@@ -165,6 +205,13 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
         )
     
     if TYPE_CHECKING:
+        preferred_static_export_procedure: str
+        preferred_collection_export_procedure: str
+        preferred_skeleton_export_procedure: str
+        preferred_camera_export_procedure: str
+        preferred_spline_export_procedure: str
+        preferred_alembic_export_procedure: str
+        preferred_groom_export_procedure: str
         bake_armature_animations: bool
         add_skeleton_root_bone: bool
         skeleton_root_bone_name: str        
@@ -205,8 +252,7 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
         ColumnLeft = boxColumn.column()
         ColumnRight = boxColumn.column()
 
-        rootBone = ColumnLeft.box()
-
+        rootBone = ColumnLeft.box().column()
         layout_doc_button.add_right_doc_page_operator(rootBone, text="SKELETON & ROOT BONE", url="https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/Skeleton-&-Root-bone")
         rootBone.prop(self, "add_skeleton_root_bone")  # type: ignore
         rootBoneName = rootBone.column()
@@ -218,7 +264,7 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
         new_rig_scale_ui.enabled = self.rescale_full_rig_at_export == "custom_rescale"
         new_rig_scale_ui.prop(self, "new_rig_scale")  # type: ignore
 
-        socket = ColumnLeft.box()
+        socket = ColumnLeft.box().column()
         socket.label(text='SOCKET')  # type: ignore
         socket.prop(self, "fbx_static_sockets_add_90x")  # type: ignore
         socket.prop(self, "rescale_sockets_at_export")  # type: ignore
@@ -227,27 +273,37 @@ class BFU_AP_AddonPreferences(bpy.types.AddonPreferences):
         socket_rescale_ui.prop(self, "static_sockets_imported_size")  # type: ignore
         socket_rescale_ui.prop(self, "skeletal_sockets_imported_size")  # type: ignore
 
-        camera = ColumnLeft.box()
+        camera = ColumnLeft.box().column()
         layout_doc_button.add_right_doc_page_operator(camera, text="CAMERA", url="https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/Cameras")
         camera.prop(self, "bake_only_key_visible_in_cut")  # type: ignore
         layout_doc_button.add_right_doc_page_operator(camera, text="About depth of Field -> ", url="https://github.com/xavier150/Blender-For-UnrealEngine-Addons/wiki/Camera-Depth-of-Field")
         camera.prop(self, "scale_camera_fstop_with_unit_scale")  # type: ignore
         camera.prop(self, "scale_camera_focus_distance_with_unit_scale")  # type: ignore
 
-        data = ColumnRight.box()
+        data = ColumnRight.box().column()
         data.label(text='DATA')  # type: ignore
         data.prop(self, "ignore_nla_for_action")  # type: ignore
         data.prop(self, "bake_armature_animations")  # type: ignore
         data.prop(self, "revert_export_path")  # type: ignore
 
-        other = ColumnRight.box()
+        other = ColumnRight.box().column()
         other.label(text='OTHER')  # type: ignore
         other.prop(self, "collision_color")  # type: ignore
         other.prop(self, "notify_unit_scale_potential_error")  # type: ignore
         other.prop(self, "show_hidden_linked_properties")  # type: ignore
 
+        export = ColumnRight.box().column()
+        export.label(text='EXPORT')  # type: ignore
+        export.prop(self, "preferred_static_export_procedure")  # type: ignore
+        export.prop(self, "preferred_collection_export_procedure")  # type: ignore
+        export.prop(self, "preferred_skeleton_export_procedure")  # type: ignore
+        export.prop(self, "preferred_camera_export_procedure")  # type: ignore
+        export.prop(self, "preferred_spline_export_procedure")  # type: ignore
+        export.prop(self, "preferred_alembic_export_procedure")  # type: ignore
+        export.prop(self, "preferred_groom_export_procedure")  # type: ignore
+
         script = ColumnRight.box()
-        script.label(text='IMPORT SCRIPT')  # type: ignore
+        script.label(text='IMPORT')  # type: ignore
         script.prop(self, "use_generated_scripts")  # type: ignore
 
         updateButton = layout.row()

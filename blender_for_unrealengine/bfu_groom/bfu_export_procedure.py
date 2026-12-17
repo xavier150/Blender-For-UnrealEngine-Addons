@@ -15,11 +15,12 @@ import bpy
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 
 class BFU_GroomExportProcedure(str, Enum):
+    AUTO = "auto"
     STANDARD_ALEMBIC = "standard_alembic"
 
     @staticmethod
     def default() -> "BFU_GroomExportProcedure":
-        return BFU_GroomExportProcedure.STANDARD_ALEMBIC
+        return BFU_GroomExportProcedure.AUTO
 
     @classmethod
     def _missing_(cls, value: object) -> "BFU_GroomExportProcedure":
@@ -28,6 +29,9 @@ class BFU_GroomExportProcedure(str, Enum):
 
 def get_groom_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
+        (BFU_GroomExportProcedure.AUTO.value,
+            "Auto", "Use the preferred export procedure from the add-on preferences.",
+            "PREFERENCES", 2),
         (BFU_GroomExportProcedure.STANDARD_ALEMBIC.value,
             "Blender Standard",
             "Standard ALEMBIC.",
@@ -45,12 +49,15 @@ def get_export_file_type(procedure: BFU_GroomExportProcedure) -> BFU_FileTypeEnu
     return BFU_FileTypeEnum.ALEMBIC
 
 def get_object_export_procedure(obj: bpy.types.Object) -> BFU_GroomExportProcedure:
+    value = getattr(obj, "bfu_groom_export_procedure", None)
+    if value == BFU_GroomExportProcedure.AUTO.value:
+        from .. import bfu_addon_prefs
+        value = bfu_addon_prefs.get_addon_preferences().preferred_groom_export_procedure
     for procedure in BFU_GroomExportProcedure:
-        if getattr(obj, "bfu_groom_export_procedure", None) == procedure.value:
+        if value == procedure.value and procedure != BFU_GroomExportProcedure.AUTO:
             return procedure
 
-    print(f"Warning: Object {obj.name} has unknown export procedure '{obj.bfu_groom_export_procedure}'. Falling back to default export procedure...")  # type: ignore
-    return BFU_GroomExportProcedure.default()
+    raise ValueError(f"Object {obj.name} has unknown groom export procedure {value!r}")
 
 def get_groom_procedure_preset(procedure: BFU_GroomExportProcedure) -> Dict[str, Union[str, bool]]:
     preset: Dict[str, Union[str, bool]] = {}

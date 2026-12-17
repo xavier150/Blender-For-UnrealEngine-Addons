@@ -15,12 +15,13 @@ import bpy
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 
 class BFU_CollectionExportProcedure(str, Enum):
+    AUTO = "auto"
     STANDARD_FBX = "standard_fbx"
     STANDARD_GLTF = "standard_gltf"
 
     @staticmethod
     def default() -> "BFU_CollectionExportProcedure":
-        return BFU_CollectionExportProcedure.STANDARD_FBX
+        return BFU_CollectionExportProcedure.AUTO
 
     @classmethod
     def _missing_(cls, value: object) -> "BFU_CollectionExportProcedure":
@@ -30,16 +31,19 @@ class BFU_CollectionExportProcedure(str, Enum):
 def get_collection_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
         # Index 1 is reserved for the deprecated custom_fbx_export.
-        (BFU_CollectionExportProcedure.STANDARD_FBX.value,
-            "Blender Standard (FBX)",
-            "Standard fbx I/O.",
-            "OUTLINER_OB_GROUP_INSTANCE",
-            2),
+        (BFU_CollectionExportProcedure.AUTO.value,
+            "Auto", "Use the preferred export procedure from the add-on preferences.",
+            "PREFERENCES", 4),
         (BFU_CollectionExportProcedure.STANDARD_GLTF.value,
             "Blender Standard (glTF 2.0)",
             "Standard glTF 2.0.",
             "OUTLINER_OB_GROUP_INSTANCE",
             3),
+        (BFU_CollectionExportProcedure.STANDARD_FBX.value,
+            "Blender Standard (FBX)",
+            "Standard fbx I/O.",
+            "OUTLINER_OB_GROUP_INSTANCE",
+            2),
         ]
 
 def get_default_collection_export_procedure() -> str:
@@ -53,14 +57,18 @@ def get_export_file_type(procedure: BFU_CollectionExportProcedure) -> BFU_FileTy
         return BFU_FileTypeEnum.FBX
     elif procedure == BFU_CollectionExportProcedure.STANDARD_GLTF:
         return BFU_FileTypeEnum.GLTF
+    raise ValueError(f"Collection export procedure {procedure.value!r} must be resolved before use")
 
 def get_col_export_procedure(col: bpy.types.Collection) -> BFU_CollectionExportProcedure:
+    value = getattr(col, "bfu_static_collection_export_procedure", None)
+    if value == BFU_CollectionExportProcedure.AUTO.value:
+        from .. import bfu_addon_prefs
+        value = bfu_addon_prefs.get_addon_preferences().preferred_collection_export_procedure
     for procedure in BFU_CollectionExportProcedure:
-        if getattr(col, "bfu_static_collection_export_procedure", None) == procedure.value:
+        if value == procedure.value and procedure != BFU_CollectionExportProcedure.AUTO:
             return procedure
 
-    print(f"Warning: Object {col.name} has unknown export procedure '{col.bfu_static_collection_export_procedure}'. Falling back to default export procedure...")  # type: ignore
-    return BFU_CollectionExportProcedure.default()
+    raise ValueError(f"Collection {col.name} has unknown export procedure {value!r}")
 
 def get_col_procedure_preset(procedure: BFU_CollectionExportProcedure) -> Dict[str, Union[str, bool]]:
     preset: Dict[str, Union[str, bool]] = {}

@@ -15,12 +15,13 @@ import bpy
 from ..bfu_simple_file_type_enum import BFU_FileTypeEnum
 
 class BFU_SkeletonExportProcedure(str, Enum):
+    AUTO = "auto"
     STANDARD_FBX = "standard_fbx"
     STANDARD_GLTF = "standard_gltf"
 
     @staticmethod
     def default() -> "BFU_SkeletonExportProcedure":
-        return BFU_SkeletonExportProcedure.STANDARD_FBX
+        return BFU_SkeletonExportProcedure.AUTO
 
     @classmethod
     def _missing_(cls, value: object) -> "BFU_SkeletonExportProcedure":
@@ -36,28 +37,34 @@ class BFU_SkeletonExportProcedure(str, Enum):
 def get_skeleton_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
         # Index 1 is reserved for the deprecated custom_fbx_export.
-        (BFU_SkeletonExportProcedure.STANDARD_FBX.value,
-            "Blender Standard (FBX)",
-            "Standard fbx I/O.",
-            "OUTLINER_OB_GROUP_INSTANCE",
-            2),
+        (BFU_SkeletonExportProcedure.AUTO.value,
+            "Auto", "Use the preferred export procedure from the add-on preferences.",
+            "PREFERENCES", 4),
         (BFU_SkeletonExportProcedure.STANDARD_GLTF.value,
             "Blender Standard (glTF 2.0)",
             "Standard glTF 2.0.",
             "OUTLINER_OB_GROUP_INSTANCE",
             3),
+        (BFU_SkeletonExportProcedure.STANDARD_FBX.value,
+            "Blender Standard (FBX)",
+            "Standard fbx I/O.",
+            "OUTLINER_OB_GROUP_INSTANCE",
+            2),
     ]
 
 def get_default_skeleton_export_procedure() -> str:
     return BFU_SkeletonExportProcedure.default().value
 
 def get_object_export_procedure(obj: bpy.types.Object) -> BFU_SkeletonExportProcedure:
+    value = obj.bfu_skeleton_export_procedure  # type: ignore
+    if value == BFU_SkeletonExportProcedure.AUTO.value:
+        from .. import bfu_addon_prefs
+        value = bfu_addon_prefs.get_addon_preferences().preferred_skeleton_export_procedure
     for procedure in BFU_SkeletonExportProcedure:
-        if obj.bfu_skeleton_export_procedure == procedure.value:  # type: ignore
+        if value == procedure.value and procedure != BFU_SkeletonExportProcedure.AUTO:
             return procedure
 
-    print(f"Warning: Object {obj.name} has unknown export procedure '{obj.bfu_skeleton_export_procedure}'. Falling back to default export procedure...")  # type: ignore
-    return BFU_SkeletonExportProcedure.default()
+    raise ValueError(f"Object {obj.name} has unknown skeleton export procedure {value!r}")
 
 def get_obj_export_file_type(obj: bpy.types.Object) -> BFU_FileTypeEnum:
     return get_export_file_type(get_object_export_procedure(obj))
