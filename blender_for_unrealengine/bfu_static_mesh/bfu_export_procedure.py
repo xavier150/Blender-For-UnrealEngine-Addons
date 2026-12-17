@@ -37,9 +37,10 @@ def get_blender_default() -> str:
 
 def get_blender_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
+        # Temporary keep the index custom_fbx_export to avoid losing user selection.
         (BFU_StaticExportProcedure.CUSTOM_FBX_EXPORT.value,
-            "UE Standard (FBX)",
-            "Modified fbx I/O for Unreal Engine. (Warning: will be deprecated in the future, use \"(GLTF)\" instead.)",
+            "Legacy FBX selection",
+            "Legacy selection; automatically redirected to Blender Standard FBX.",
             "OUTLINER_OB_GROUP_INSTANCE",
             1),
         (BFU_StaticExportProcedure.STANDARD_FBX.value,
@@ -57,10 +58,16 @@ def get_blender_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
 def get_object_export_procedure(obj: bpy.types.Object) -> BFU_StaticExportProcedure:
     for procedure in BFU_StaticExportProcedure:
         if obj.bfu_static_export_procedure == procedure.value:  # type: ignore
+            if procedure == BFU_StaticExportProcedure.CUSTOM_FBX_EXPORT:
+                return BFU_StaticExportProcedure.STANDARD_FBX
             return procedure
 
     print(f"Warning: Object {obj.name} has unknown export procedure '{obj.bfu_static_export_procedure}'. Falling back to default export procedure...")  # type: ignore
     return BFU_StaticExportProcedure.default()
+
+def update_object_export_procedure(obj: bpy.types.Object, context: bpy.types.Context) -> None:
+    if obj.bfu_static_export_procedure == BFU_StaticExportProcedure.CUSTOM_FBX_EXPORT.value:  # type: ignore
+        obj.bfu_static_export_procedure = BFU_StaticExportProcedure.STANDARD_FBX.value  # type: ignore
 
 def get_obj_export_file_type(obj: bpy.types.Object) -> BFU_FileTypeEnum:
     return get_export_file_type(get_object_export_procedure(obj))
@@ -126,7 +133,8 @@ def register():
             ),
         override={'LIBRARY_OVERRIDABLE'},
         items=get_blender_enum_property_list(),
-        default=get_blender_default()
+        default=get_blender_default(),
+        update=update_object_export_procedure,
         )
 
 def unregister():

@@ -186,10 +186,6 @@ def get_skeletal_mesh_socket_data(obj: bpy.types.Object, invert_ordered: bool = 
             relative_matrix = mathutils.Matrix.Rotation(math.radians(90), 4, 'X') @ relative_matrix
         elif object_export_procedure.value == BFU_SkeletonExportProcedure.STANDARD_FBX.value:
             relative_matrix = (bml.inverted() @ am.inverted() @ em)
-        elif object_export_procedure.value == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value:
-            relative_matrix = (bml.inverted() @ am.inverted() @ em)
-            relative_matrix = mathutils.Matrix.Rotation(math.radians(90), 4, 'Y') @ relative_matrix
-            relative_matrix = mathutils.Matrix.Rotation(math.radians(-90), 4, 'Z') @ relative_matrix
         else:
             raise ValueError("Unknown export procedure!")
         
@@ -207,10 +203,6 @@ def get_skeletal_mesh_socket_data(obj: bpy.types.Object, invert_ordered: bool = 
             array_location: List[float] = [t[0], t[1]*-1, t[2]]
             array_rotation: List[float] = [math.degrees(r[0]), math.degrees(r[1])*-1, math.degrees(r[2])*-1]
             array_scale: List[float] = [s[0], s[1], s[2]]
-        elif object_export_procedure.value == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value:
-            array_location: List[float] = [t[0], t[1]*-1, t[2]]
-            array_rotation: List[float] = [math.degrees(r[0]), math.degrees(r[1])*-1, math.degrees(r[2])*-1]
-            array_scale = [s[0], s[1], s[2]]
         else:
             raise ValueError("Unknown export procedure")
 

@@ -36,9 +36,10 @@ class BFU_SkeletonExportProcedure(str, Enum):
 
 def get_skeleton_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
+        # Temporary keep the index custom_fbx_export to avoid losing user selection.
         (BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value,
-            "UE Standard (FBX)",
-            "Modified fbx I/O for Unreal Engine. (Warning: will be deprecated in the future, use \"(GLTF)\" instead.)",
+            "Legacy FBX selection",
+            "Legacy selection; automatically redirected to Blender Standard FBX.",
             "OUTLINER_OB_GROUP_INSTANCE",
             1),
         (BFU_SkeletonExportProcedure.STANDARD_FBX.value,
@@ -59,10 +60,16 @@ def get_default_skeleton_export_procedure() -> str:
 def get_object_export_procedure(obj: bpy.types.Object) -> BFU_SkeletonExportProcedure:
     for procedure in BFU_SkeletonExportProcedure:
         if obj.bfu_skeleton_export_procedure == procedure.value:  # type: ignore
+            if procedure == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT:
+                return BFU_SkeletonExportProcedure.STANDARD_FBX
             return procedure
 
     print(f"Warning: Object {obj.name} has unknown export procedure '{obj.bfu_skeleton_export_procedure}'. Falling back to default export procedure...")  # type: ignore
     return BFU_SkeletonExportProcedure.default()
+
+def update_object_export_procedure(obj: bpy.types.Object, context: bpy.types.Context) -> None:
+    if obj.bfu_skeleton_export_procedure == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value:  # type: ignore
+        obj.bfu_skeleton_export_procedure = BFU_SkeletonExportProcedure.STANDARD_FBX.value  # type: ignore
 
 def get_obj_export_file_type(obj: bpy.types.Object) -> BFU_FileTypeEnum:
     return get_export_file_type(get_object_export_procedure(obj))
@@ -84,13 +91,10 @@ def get_obj_skeleton_fbx_procedure_preset(obj: bpy.types.Object) -> Dict[str, Un
 
 def get_skeleton_procedure_preset(procedure: BFU_SkeletonExportProcedure) -> Dict[str, Union[str, bool]]:
     preset: Dict[str, Union[str, bool]] = {}
-    if procedure.value == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value:
-        preset["use_space_transform"] = True
-        preset["axis_forward"] = '-Z'
-        preset["axis_up"] = 'Y'
-        preset["primary_bone_axis"] = 'X'
-        preset["secondary_bone_axis"] = '-Z'
-    elif procedure.value == BFU_SkeletonExportProcedure.STANDARD_FBX.value:
+    if procedure.value in {
+        BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value,
+        BFU_SkeletonExportProcedure.STANDARD_FBX.value,
+    }:
         preset["use_space_transform"] = True
         preset["axis_forward"] = '-Z'
         preset["axis_up"] = 'Y'
@@ -122,7 +126,8 @@ def register():
             ),
         override={'LIBRARY_OVERRIDABLE'},
         items=get_skeleton_export_procedure_enum_property_list(),
-        default=get_default_skeleton_export_procedure()
+        default=get_default_skeleton_export_procedure(),
+        update=update_object_export_procedure,
         )
 
 def unregister():

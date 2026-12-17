@@ -195,45 +195,7 @@ def export_as_action_animation(
     # Process export
     my_timer_group.start_timer(f"Process export")
     export_result = None
-    if (skeleton_export_procedure.value == BFU_SkeletonExportProcedure.CUSTOM_FBX_EXPORT.value):
-        export_result = bfu_export.bfu_fbx_export.export_scene_fbx_with_custom_fbx_io(
-            operator=op,
-            context=bpy.context,
-            filepath=str(fullpath),
-            check_existing=False,
-            use_selection=True,
-            animation_only=bfu_anim_base.bfu_anim_base_props.get_object_export_animation_without_mesh(active),
-            global_matrix=bfu_export.bfu_export_utils.get_skeleton_axis_conversion(active),
-            apply_unit_scale=True,
-            global_scale=bfu_adv_object.bfu_adv_obj_props.get_object_export_global_scale(active),
-            apply_scale_options='FBX_SCALE_NONE',
-            object_types={'ARMATURE', 'EMPTY', 'MESH'},
-            use_custom_props=bfu_custom_property.bfu_custom_property_props.get_object_fbx_export_with_custom_props(active),
-            mesh_smooth_type="FACE",
-            add_leaf_bones=False,
-            use_armature_deform_only=bfu_skeletal_mesh.bfu_skeletal_mesh_props.get_object_export_deform_only(active),
-            bake_anim=True,
-            bake_anim_use_nla_strips=False,
-            bake_anim_use_all_actions=False,
-            bake_anim_force_startend_keying=True,
-            bake_anim_step=bfu_anim_base.bfu_anim_base_props.get_object_sample_anim_for_export(active),
-            bake_anim_simplify_factor=bfu_anim_base.bfu_anim_base_props.get_object_simplify_anim_for_export(active),
-            path_mode='AUTO',
-            embed_textures=False,
-            batch_mode='OFF',
-            use_batch_own_dir=True,
-            use_metadata=bfu_adv_object.bfu_adv_obj_props.get_object_export_with_meta_data(active),
-            primary_bone_axis=bfu_export.bfu_export_utils.get_final_fbx_export_primary_bone_axis(active),
-            secondary_bone_axis=bfu_export.bfu_export_utils.get_final_fbx_export_secondary_bone_axis(active),
-            mirror_symmetry_right_side_bones=bfu_skeletal_mesh.bfu_skeletal_mesh_props.get_object_mirror_symmetry_right_side_bones(active),
-            use_ue_mannequin_bone_alignment=bfu_skeletal_mesh.bfu_skeletal_mesh_props.get_object_use_ue_mannequin_bone_alignment(active),
-            disable_free_scale_animation=bfu_anim_base.bfu_anim_base_props.get_object_disable_free_scale_animation(active),
-            use_space_transform=bfu_export.bfu_export_utils.get_skeleton_fbx_export_use_space_transform(active),
-            axis_forward=bfu_export.bfu_export_utils.get_skeleton_export_axis_forward(active),
-            axis_up=bfu_export.bfu_export_utils.get_skeleton_export_axis_up(active),
-            bake_space_transform=False
-            )
-    elif (skeleton_export_procedure == BFU_SkeletonExportProcedure.STANDARD_FBX.value):
+    if (skeleton_export_procedure.value == BFU_SkeletonExportProcedure.STANDARD_FBX.value):
         export_result = bfu_export.bfu_fbx_export.export_scene_fbx(
             filepath=str(fullpath),
             check_existing=False,

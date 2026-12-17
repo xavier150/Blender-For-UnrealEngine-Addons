@@ -117,31 +117,7 @@ def export_collection_as_static_mesh(
     # Process export
     my_timer_group.start_timer(f"Process export")
     export_result = None
-    if (static_collection_export_procedure.value == BFU_CollectionExportProcedure.CUSTOM_FBX_EXPORT.value):
-        export_result = bfu_export.bfu_fbx_export.export_scene_fbx_with_custom_fbx_io(
-            operator=op,
-            context=bpy.context,
-            filepath=str(fullpath),
-            check_existing=False,
-            use_selection=True,
-            global_scale=1,
-            object_types={'EMPTY', 'CAMERA', 'LIGHT', 'MESH', 'OTHER'},
-            colors_type=bfu_vertex_color.bfu_vertex_color_utils.get_export_colors_type(active),
-            use_custom_props=bfu_custom_property.bfu_custom_property_props.get_object_fbx_export_with_custom_props(active),
-            mesh_smooth_type="FACE",
-            add_leaf_bones=False,
-            # use_armature_deform_only=active.bfu_export_deform_only,
-            bake_anim=False,
-            use_metadata=bfu_adv_object.bfu_adv_obj_props.get_object_export_with_meta_data(active),
-            # primary_bone_axis=bfu_export_utils.get_final_export_primary_bone_axis(active),
-            # secondary_bone_axis=bfu_export_utils.get_final_export_secondary_bone_axis(active),
-            # use_space_transform=bfu_export_utils.get_export_use_space_transform(active),
-            # axis_forward=bfu_export_utils.get_export_axis_forward(active),
-            # axis_up=bfu_export_utils.get_export_axis_up(active),
-            bake_space_transform=False
-            )
-
-    elif (static_collection_export_procedure.value == BFU_CollectionExportProcedure.STANDARD_FBX.value):
+    if (static_collection_export_procedure.value == BFU_CollectionExportProcedure.STANDARD_FBX.value):
         export_result = bfu_export.bfu_fbx_export.export_scene_fbx(
             filepath=str(fullpath),
             check_existing=False,

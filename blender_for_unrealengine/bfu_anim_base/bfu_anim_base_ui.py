@@ -37,9 +37,6 @@ def draw_ui_object(layout: bpy.types.UILayout, context: bpy.types.Context, obj: 
                     propsFbx.prop(obj, 'bfu_sample_anim_for_export')
                     propsFbx.prop(obj, 'bfu_simplify_anim_for_export')
 
-                props_scale_animation = panel.column()
-                props_scale_animation.prop(obj, "bfu_disable_free_scale_animation")
-
                 props_animation_mesh = panel.column()
                 props_animation_mesh.prop(obj, "bfu_export_animation_without_mesh")
 

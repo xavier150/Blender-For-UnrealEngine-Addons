@@ -30,9 +30,10 @@ class BFU_CollectionExportProcedure(str, Enum):
 
 def get_collection_export_procedure_enum_property_list() -> List[Tuple[str, str, str, str, int]]:
     return [
+        # Temporary keep the index custom_fbx_export to avoid losing user selection.
         (BFU_CollectionExportProcedure.CUSTOM_FBX_EXPORT.value,
-            "UE Standard (FBX)",
-            "Modified fbx I/O for Unreal Engine",
+            "Legacy FBX selection",
+            "Legacy selection; automatically redirected to Blender Standard FBX.",
             "OUTLINER_OB_GROUP_INSTANCE",
             1),
         (BFU_CollectionExportProcedure.STANDARD_FBX.value,
@@ -64,10 +65,16 @@ def get_export_file_type(procedure: BFU_CollectionExportProcedure) -> BFU_FileTy
 def get_col_export_procedure(col: bpy.types.Collection) -> BFU_CollectionExportProcedure:
     for procedure in BFU_CollectionExportProcedure:
         if getattr(col, "bfu_static_collection_export_procedure", None) == procedure.value:
+            if procedure == BFU_CollectionExportProcedure.CUSTOM_FBX_EXPORT:
+                return BFU_CollectionExportProcedure.STANDARD_FBX
             return procedure
 
     print(f"Warning: Object {col.name} has unknown export procedure '{col.bfu_static_collection_export_procedure}'. Falling back to default export procedure...")  # type: ignore
     return BFU_CollectionExportProcedure.default()
+
+def update_collection_export_procedure(col: bpy.types.Collection, context: bpy.types.Context) -> None:
+    if col.bfu_static_collection_export_procedure == BFU_CollectionExportProcedure.CUSTOM_FBX_EXPORT.value:  # type: ignore
+        col.bfu_static_collection_export_procedure = BFU_CollectionExportProcedure.STANDARD_FBX.value  # type: ignore
 
 def get_col_procedure_preset(procedure: BFU_CollectionExportProcedure) -> Dict[str, Union[str, bool]]:
     preset: Dict[str, Union[str, bool]] = {}
@@ -97,7 +104,8 @@ def register():
             ),
         override={'LIBRARY_OVERRIDABLE'},
         items=get_collection_export_procedure_enum_property_list(),
-        default=get_default_collection_export_procedure()
+        default=get_default_collection_export_procedure(),
+        update=update_collection_export_procedure,
         )
 
 def unregister():

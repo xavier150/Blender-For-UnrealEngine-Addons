@@ -32,115 +32,18 @@
     },
 
     "builds": {
-        "unrealengine_assets_exporter_5.0": {   
-            "auto_install_range": [[5,0,0], "LATEST"],
-            "naming": "{Name}_{Version}-blender_5.0-5.3.zip",
+        "unrealengine_assets_exporter_5.3": {
+            "auto_install_range": [[4,2,0], "LATEST"],
+            "naming": "{Name}_{Version}-blender_4.2-5.3.zip",
             "module": "unrealengine_assets_exporter", 
             "pkg_id": "unrealengine_assets_exporter",
             "exclude_paths": [
-                "fbxio/",
                 "addon_debug/",
                 "languages/check_translation.py"
             ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_5_0/"
-            ],
+            "include_paths": [],
             "use_license_validation": true,
             "license_validation_exclude_paths": [
-                "fbxio/",
-                "bbam/",
-                "bbpl/",
-                "bpl/"
-            ],
-            "blender_version_min": [5,0,0]
-        },
-        "unrealengine_assets_exporter_4.5": {   
-            "auto_install_range": [[4,5,0], [4,5,5]],
-            "naming": "{Name}_{Version}-blender_4.5.zip",
-            "module": "unrealengine_assets_exporter", 
-            "pkg_id": "unrealengine_assets_exporter",
-            "exclude_paths": [
-                "fbxio/",
-                "addon_debug/",
-                "languages/check_translation.py"
-            ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_4_5/"
-            ],
-            "use_license_validation": true,
-            "license_validation_exclude_paths": [
-                "fbxio/",
-                "bbam/",
-                "bbpl/",
-                "bpl/"
-            ],
-            "blender_version_min": [4,5,0]
-        },
-        "unrealengine_assets_exporter_4.4": {   
-            "auto_install_range": [[4,4,0], [4,4,3]],
-            "naming": "{Name}_{Version}-blender_4.4.zip",
-            "module": "unrealengine_assets_exporter", 
-            "pkg_id": "unrealengine_assets_exporter",
-            "exclude_paths": [
-                "fbxio/",
-                "addon_debug/",
-                "languages/check_translation.py"
-            ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_4_4/"
-            ],
-            "use_license_validation": true,
-            "license_validation_exclude_paths": [
-                "fbxio/",
-                "bbam/",
-                "bbpl/",
-                "bpl/"
-            ],
-            "blender_version_min": [4,4,0]
-        },
-        "unrealengine_assets_exporter_4.3": {   
-            "auto_install_range": [[4,3,0], [4,3,2]],
-            "naming": "{Name}_{Version}-blender_4.3.zip",
-            "module": "unrealengine_assets_exporter", 
-            "pkg_id": "unrealengine_assets_exporter",
-            "exclude_paths": [
-                "fbxio/",
-                "addon_debug/",
-                "languages/check_translation.py"
-            ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_4_3/"
-            ],
-            "use_license_validation": true,
-            "license_validation_exclude_paths": [
-                "fbxio/",
-                "bbam/",
-                "bbpl/",
-                "bpl/"
-            ],
-            "blender_version_min": [4,3,0]
-        },
-        "unrealengine_assets_exporter_4.2": {   
-            "auto_install_range": [[4,2,0], [4,2,14]],
-            "naming": "{Name}_{Version}-blender_4.2.zip",
-            "module": "unrealengine_assets_exporter", 
-            "pkg_id": "unrealengine_assets_exporter",
-            "exclude_paths": [
-                "fbxio/",
-                "addon_debug/",
-                "languages/check_translation.py"
-            ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_4_2/"
-            ],
-            "use_license_validation": true,
-            "license_validation_exclude_paths": [
-                "fbxio/",
                 "bbam/",
                 "bbpl/",
                 "bpl/"
@@ -153,25 +56,12 @@
             "module": "unrealengine_assets_exporter", 
             "pkg_id": "unrealengine_assets_exporter",
             "exclude_paths": [
-                "fbxio/",
                 "addon_debug/",
                 "languages/check_translation.py"
             ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_4_1/",
-                "fbxio/io_scene_fbx_4_0/",
-                "fbxio/io_scene_fbx_3_6/",
-                "fbxio/io_scene_fbx_3_5/", 
-                "fbxio/io_scene_fbx_3_4/", 
-                "fbxio/io_scene_fbx_3_3/", 
-                "fbxio/io_scene_fbx_3_2/", 
-                "fbxio/io_scene_fbx_3_1/", 
-                "fbxio/io_scene_fbx_2_93/"
-            ],
+            "include_paths": [],
             "use_license_validation": true,
             "license_validation_exclude_paths": [
-                "fbxio/",
                 "bbam/",
                 "bbpl/",
                 "bpl/"
@@ -184,14 +74,10 @@
             "module": "unrealengine_assets_exporter", 
             "pkg_id": "unrealengine_assets_exporter",
             "exclude_paths": [
-                "fbxio/",
                 "addon_debug/",
                 "languages/check_translation.py"
             ],
-            "include_paths": [
-                "fbxio/__init__.py/",
-                "fbxio/io_scene_fbx_2_83/"
-            ],
+            "include_paths": [],
             "_comment": "Workaround: Remove 'override' argument for Blender 2.8 compatibility.",
             "hard_modifications": {
                 "replace": [
@@ -203,7 +89,6 @@
             },
             "use_license_validation": true,
             "license_validation_exclude_paths": [
-                "fbxio/",
                 "bbam/",
                 "bbpl/",
                 "bpl/"
